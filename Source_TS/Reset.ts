@@ -1,12 +1,14 @@
-import { allowedToBeReset, checkUpgrade } from './Check';
-import { cloneArray, loadoutsFinal, playerStart } from './Main';
+import { allowedToBeReset } from './Check';
+import Overlimit from './Limit';
+import { cloneArray, loadoutsAutoLoad, playerStart } from './Main';
 import { global, player } from './Player';
-import { assignMaxLevel, assignUpgradeCost, assignMilestoneInformation, assignBuildingsProduction, assignResetInformation, assignChallengeInformation, calculateEffects, buyStrangeness } from './Stage';
+import { assignMaxLevel, assignUpgradeCost, assignMilestoneInformation, assignBuildingsProduction, assignResetInformation, assignChallengeInformation, calculateEffects } from './Stage';
 import { stageUpdate, switchTab } from './Update';
 
 export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' | 'galaxy', stageIndex: number[]) => {
     const dischargeInfo = global.dischargeInfo;
     const { energyStage, energyType } = dischargeInfo;
+    const zero = new Overlimit(0); //Maybe faster
 
     if (type === 'galaxy') {
         const elements = player.elements;
@@ -25,17 +27,21 @@ export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' |
 
     let energyRefund = 0;
     for (const s of stageIndex) {
+        const buildings = player.buildings[s];
         if (s === 1) {
             if (player.inflation.vacuum) {
+                buildings[5].reset.setValue(zero);
                 if (player.tree[1][5] >= 4 && !stageIndex.includes(2)) {
-                    player.buildings[2][0].current.setValue(0);
-                    player.buildings[2][0].total.setValue(0);
+                    player.buildings[2][0].current.setValue(zero);
+                    player.buildings[2][0].reset.setValue(zero);
                 }
             } else {
+                buildings[3].reset.setValue(zero);
                 player.discharge.energy = 0;
                 dischargeInfo.energyTrue = 0;
             }
         } else if (s === 2) {
+            buildings[1].reset.setValue(zero);
             assignBuildingsProduction.S2Levels(false);
         } else if (s === 4) {
             global.collapseInfo.trueStars = 0;
@@ -46,25 +52,22 @@ export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' |
         } else { energyRefund += energyStage[s]; }
         energyStage[s] = 0;
 
-        const building = player.buildings[s];
-        building[0].current.setValue(playerStart.buildings[s][0].current);
-        building[0].total.setValue(playerStart.buildings[s][0].current);
+        if (s !== 5) {
+            buildings[0].current.setValue(playerStart.buildings[s][0].current);
+            buildings[0].reset.setValue(playerStart.buildings[s][0].current);
+        }
         for (let i = 1; i < global.buildingsInfo.maxActive[s]; i++) {
             if (!allowedToBeReset(i, s, 'structures')) {
                 if (!player.inflation.vacuum) { continue; }
-                const selfmade = building[i as 1].true;
-                if (s !== 5) {
-                    building[1].current.setValue(selfmade);
-                    building[1].total.setValue(selfmade);
-                }
+                const selfmade = buildings[i].true;
+                if (s === 1) { buildings[i].current.setValue(selfmade); } //Preons only at the moment
                 const energy = energyType[s][i] * selfmade;
                 dischargeInfo.energyTrue += energy;
                 energyStage[s] += energy;
                 continue;
             }
-            building[i as 1].true = 0;
-            building[i].current.setValue(0);
-            building[i].total.setValue(0);
+            buildings[i].true = 0;
+            buildings[i].current.setValue(zero);
         }
 
         if (type === 'discharge') { continue; }
@@ -101,25 +104,25 @@ export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' |
         let deficit = dischargeInfo.energyTrue - player.discharge.energy - energyRefund;
         for (let s = player.tree[1][5] >= 4 ? 3 : 2; s < 6; s++) {
             if (stageIndex.includes(s)) { continue; }
-            const building = player.buildings[s];
+            const buildings = player.buildings[s];
             for (let i = global.buildingsInfo.maxActive[s] - 1; i >= 1; i--) {
                 if (!allowedToBeReset(i, s, 'structures')) { continue; }
 
                 if (deficit > 0) {
-                    const max = Math.min(Math.ceil(deficit / energyType[s][i]), building[i as 1].true);
+                    const max = Math.min(Math.ceil(deficit / energyType[s][i]), buildings[i].true);
                     if (max > 0) {
-                        building[i as 1].true -= max;
+                        buildings[i].true -= max;
                         deficit -= max * energyType[s][i];
                         energyStage[s] -= max * energyType[s][i];
                         if (s === 4) { global.collapseInfo.trueStars -= max; }
                     }
                 }
-                building[i].current.setValue(building[i as 1].true);
-                building[i].total.setValue(building[i as 1].true);
+                buildings[i].current.setValue(buildings[i].true);
+                if (buildings[i].reset !== undefined) { buildings[i].reset.setValue(buildings[i].true); }
             }
             if (s !== 5) {
-                building[0].current.setValue(playerStart.buildings[s][0].current);
-                building[0].total.setValue(playerStart.buildings[s][0].current);
+                buildings[0].current.setValue(playerStart.buildings[s][0].current);
+                buildings[0].reset.setValue(playerStart.buildings[s][0].current);
             }
             if (s === 2) {
                 assignBuildingsProduction.S2Levels(true);
@@ -141,18 +144,19 @@ export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' |
 
 /** Default value for update is true; Default value for full is true (and null value for update), should be set to false only if Stage is permanent from false Vacuum */
 export const resetStage = (stageIndex: number[], update = true as null | boolean, full = true) => {
+    const zero = new Overlimit(0);
     const strangeness = player.strangeness;
     for (const s of stageIndex) {
         const buildings = player.buildings[s];
-        const buildingResetValue = playerStart.buildings[s][0].current;
-        buildings[0].current.setValue(buildingResetValue);
-        buildings[0].total.setValue(buildingResetValue);
-        buildings[0].trueTotal.setValue(buildingResetValue);
+        if (s !== 5) {
+            const buildingResetValue = playerStart.buildings[s][0].current;
+            buildings[0].current.setValue(buildingResetValue);
+            buildings[0].reset.setValue(buildingResetValue);
+        }
         for (let i = 1; i < playerStart.buildings[s].length; i++) {
-            buildings[i as 1].true = 0;
-            buildings[i].current.setValue(0);
-            buildings[i].total.setValue(0);
-            buildings[i].trueTotal.setValue(0);
+            buildings[i].true = 0;
+            buildings[i].current.setValue(zero);
+            buildings[i].created = false;
         }
 
         player.upgrades[s] = cloneArray(playerStart.upgrades[s]);
@@ -164,17 +168,21 @@ export const resetStage = (stageIndex: number[], update = true as null | boolean
 
         global.lastUpgrade[s][0] = null;
         if (s === 1) {
+            buildings[player.inflation.vacuum ? 5 : 3].reset.setValue(zero);
             player.discharge.energy = 0;
             player.discharge.current = 0;
             global.dischargeInfo.energyTrue = 0;
         } else if (s === 2) {
             player.vaporization.clouds = 0;
+            buildings[1].reset.setValue(zero);
+            buildings[1].stage.setValue(zero);
             assignBuildingsProduction.S2Levels(false);
         } else if (s === 3) {
             player.accretion.rank = playerStart.accretion.rank;
         } else if (s === 4) {
             global.collapseInfo.pointsLoop = 0;
             global.collapseInfo.trueStars = 0;
+            buildings[0].stage.setValue(buildings[0].current);
             player.collapse.mass = 0.01235;
             player.collapse.stars = [0, 0, 0];
             player.collapse.highest = 0;
@@ -227,6 +235,7 @@ export const resetDarkness = (outside = false) => {
 
 /** Level 0 is Vacuum reset, level 1 is Universe reset, level 2 is Multiverse reset, level 3 is End reset */
 export const resetVacuum = (level = 0) => {
+    const zero = new Overlimit(0);
     const oldUniverses = player.verses[0].current;
     const vacuum = player.inflation.vacuum;
     if (level >= 2) {
@@ -265,15 +274,15 @@ export const resetVacuum = (level = 0) => {
     const universes = player.verses[0].current;
     for (let s = 1; s <= 6; s++) {
         const buildings = player.buildings[s];
-        const buildingResetValue = playerStart.buildings[s][0].current;
-        buildings[0].current.setValue(buildingResetValue);
-        buildings[0].total.setValue(buildingResetValue);
-        buildings[0].trueTotal.setValue(buildingResetValue);
+        if (s !== 5) {
+            const buildingResetValue = playerStart.buildings[s][0].current;
+            buildings[0].current.setValue(buildingResetValue);
+            buildings[0].reset.setValue(buildingResetValue);
+        }
         for (let i = 1; i < playerStart.buildings[s].length; i++) {
-            buildings[i as 1].true = 0;
-            buildings[i].current.setValue(0);
-            buildings[i].total.setValue(0);
-            buildings[i].trueTotal.setValue(0);
+            buildings[i].true = 0;
+            buildings[i].current.setValue(zero);
+            buildings[i].created = false;
         }
         if (s === 6 || player.challenges.stability < s + 4 || player.challenges.active === 1) {
             player.milestones[s] = cloneArray(playerStart.milestones[s]);
@@ -293,6 +302,10 @@ export const resetVacuum = (level = 0) => {
         global.automatization.autoR[s] = [];
         global.automatization.autoE[s] = [];
     }
+    player.buildings[1][vacuum ? 5 : 3].reset.setValue(zero);
+    player.buildings[2][1].reset.setValue(zero);
+    player.buildings[2][1].stage.setValue(zero);
+    player.buildings[4][0].stage.setValue(playerStart.buildings[4][0].current);
     player.researchesAuto[0] = universes >= 3 ? 3 : 0;
     player.researchesAuto[1] = universes >= 3 ? 2 : 0;
     player.researchesAuto[2] = universes >= 5 ? (vacuum ? 4 : 1) : 0;
@@ -353,7 +366,7 @@ export const resetVacuum = (level = 0) => {
     if (universes >= 8) { player.strangeness[5][6] = vacuum ? 1 : 2; }
     for (let i = 0; i < startStrange.length; i++) {
         player.strange[i].current = startStrange[i];
-        player.strange[i].total = startStrange[i];
+        player.strange[i].vacuum = startStrange[i];
     }
     resetDarkness();
 
@@ -385,14 +398,7 @@ export const resetVacuum = (level = 0) => {
     stageUpdate();
 
     /** No idea if that should be here */
-    if (level >= 2 && oldUniverses >= 34) {
-        const loadout = player.inflation.default;
-        loadoutsFinal(loadout);
-        for (let i = 0; i < loadout.length; i++) {
-            if (!checkUpgrade(loadout[i], 0, 'inflation')) { continue; }
-            buyStrangeness(loadout[i], 0, 'inflation', true);
-        }
-    }
+    if (level >= 2 && oldUniverses >= 34) { loadoutsAutoLoad(player.inflation.default); }
 };
 
 export const cloneBeforeReset = (depth: 'stage' | 'vacuum') => {
@@ -410,18 +416,17 @@ export const cloneBeforeReset = (depth: 'stage' | 'vacuum') => {
     } else { global.debug.timeLimit = false; }
     for (let s = 1; s <= 6; s++) {
         const buildings = player.buildings[s];
-        clone.buildings[s] = [{
+        clone.buildings[s] = [s !== 5 ? {
             current: buildings[0].current.toString(),
-            total: buildings[0].total.toString(),
-            trueTotal: buildings[0].trueTotal.toString()
-        }];
+            reset: buildings[0].reset.toString()
+        } : {}];
         for (let i = 1; i < buildings.length; i++) {
             clone.buildings[s][i] = {
-                true: buildings[i as 1].true,
+                true: buildings[i].true,
                 current: buildings[i].current.toString(),
-                total: buildings[i].total.toString(),
-                trueTotal: buildings[i].trueTotal.toString()
+                created: buildings[i].created
             };
+            if (buildings[i].reset !== undefined) { clone.buildings[s][i].reset = buildings[i].reset.toString(); }
         }
         clone.ASR[s] = player.ASR[s];
         clone.upgrades[s] = cloneArray(player.upgrades[s]);
@@ -432,6 +437,8 @@ export const cloneBeforeReset = (depth: 'stage' | 'vacuum') => {
             clone.milestones[s] = cloneArray(player.milestones[s]);
         } else { global.milestonesInfo[s].recent = cloneArray(player.milestones[s]); }
     }
+    clone.buildings[2][1].stage = player.buildings[2][1].stage.toString();
+    clone.buildings[4][0].stage = player.buildings[4][0].stage.toString();
     clone.stage = {
         current: player.stage.current,
         time: player.stage.time,
@@ -473,7 +480,7 @@ export const cloneBeforeReset = (depth: 'stage' | 'vacuum') => {
         for (let i = 0; i < player.strange.length; i++) {
             clone.strange[i] = {
                 current: player.strange[i].current,
-                total: player.strange[i].total
+                vacuum: player.strange[i].vacuum
             };
         }
         clone.history = {
@@ -502,14 +509,15 @@ export const loadFromClone = () => {
         const buildings = player.buildings[s];
         const buildingsClone = clone.buildings[s];
 
-        buildings[0].current.setValue(buildingsClone[0].current);
-        buildings[0].total.setValue(buildingsClone[0].total);
-        buildings[0].trueTotal.setValue(buildingsClone[0].trueTotal);
+        if (s !== 5) {
+            buildings[0].current.setValue(buildingsClone[0].current);
+            buildings[0].reset.setValue(buildingsClone[0].reset);
+        }
         for (let i = 1; i < buildingsClone.length; i++) {
-            buildings[i as 1].true = buildingsClone[i].true;
+            buildings[i].true = buildingsClone[i].true;
             buildings[i].current.setValue(buildingsClone[i].current);
-            buildings[i].total.setValue(buildingsClone[i].total);
-            buildings[i].trueTotal.setValue(buildingsClone[i].trueTotal);
+            buildings[i].created = buildingsClone[i].created;
+            if (buildingsClone[i].reset !== undefined) { buildings[i].reset.setValue(buildingsClone[i].reset); }
         }
         player.ASR[s] = clone.ASR[s];
         player.upgrades[s] = clone.upgrades[s];
@@ -525,6 +533,8 @@ export const loadFromClone = () => {
         global.automatization.autoE[s] = [];
         global.lastUpgrade[s][0] = null;
     }
+    player.buildings[2][1].stage.setValue(clone.buildings[2][1].stage);
+    player.buildings[4][0].stage.setValue(clone.buildings[4][0].stage);
     player.researchesAuto = clone.researchesAuto;
     player.stage.current = clone.stage.current;
     player.stage.time = clone.stage.time;
@@ -558,7 +568,7 @@ export const loadFromClone = () => {
     if (depth !== 'stage') {
         for (let i = 0; i < clone.strange.length; i++) {
             player.strange[i].current = clone.strange[i].current;
-            player.strange[i].total = clone.strange[i].total;
+            player.strange[i].vacuum = clone.strange[i].vacuum;
         }
         player.stage.resets = clone.stage.resets;
         player.time.vacuum = clone.time.vacuum;

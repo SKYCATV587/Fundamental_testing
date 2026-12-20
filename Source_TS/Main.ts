@@ -1,6 +1,6 @@
 import { player, global, updatePlayer, prepareVacuum, fillMissingValues, vacuumStart, effectsCache } from './Player';
 import { getUpgradeDescription, switchTab, numbersUpdate, visualUpdate, format, getChallengeDescription, stageUpdate, updateCollapsePoints, getChallengeRewards } from './Update';
-import { assignBuildingsProduction, buyBuilding, buyStrangeness, buyUpgrades, buyVerse, calculateTreeCost, collapseResetUser, dischargeResetUser, endResetUser, enterExitChallengeUser, inflationRefundUser, mergeResetUser, nucleationResetUser, randomValue, rankResetUser, setActiveStage, stageFullReset, stageResetUser, switchStage, timeUpdate, toggleChallengeTypeUser, vaporizationResetUser } from './Stage';
+import { assignBuildingsProduction, assignChallengeInformation, buyBuilding, buyStrangeness, buyUpgrades, buyVerse, calculateTreeCost, collapseResetUser, dischargeResetUser, endResetUser, enterExitChallengeUser, inflationRefundUser, mergeResetUser, nucleationResetUser, randomValue, rankResetUser, setActiveStage, stageFullReset, stageResetUser, switchStage, timeUpdate, toggleChallengeTypeUser, vaporizationResetUser } from './Stage';
 import { Alert, Prompt, setTheme, changeFontSize, changeFormat, specialHTML, replayEvent, Confirm, preventImageUnload, Notify, MDStrangenessPage, globalSave, toggleSpecial, saveGlobalSettings, openHotkeys, openVersionInfo, errorNotify, enableApril, enableLightness, openGlobalStats, createGlobalStatsWindow } from './Special';
 import { assignHotkeys, buyAll, buyStrangenessMax, createAll, detectHotkey, detectShift, handleTouchHotkeys, hotkeys, offlineWarp, strangenessAll, toggleAll, toggleShift } from './Hotkeys';
 import { checkUpgrade, stageResetType } from './Check';
@@ -16,17 +16,17 @@ export const cloneArray = <ArrayClone extends Array<number | string | boolean | 
 export const deepClone = <CloneType>(toClone: CloneType): CloneType => {
     if (typeof toClone !== 'object' || toClone === null) { return toClone; }
 
-    let value: any;
     if (Array.isArray(toClone)) {
         if (toClone instanceof Overlimit) { return new Overlimit(toClone) as CloneType; }
 
-        value = []; //Faster this way
+        const value: any = []; //Faster this way
         for (let i = 0; i < toClone.length; i++) { value.push(deepClone(toClone[i])); }
+        return value;
     } else {
-        value = {};
+        const value: any = {};
         for (const check in toClone) { value[check] = deepClone(toClone[check]); }
+        return value;
     }
-    return value;
 };
 
 /** Only for static HTML, by default (false) throws error if id is null */
@@ -421,7 +421,7 @@ const replaceSaveFileSpecials = (name = player.fileName): string => {
     const replaceWith = [
         player.version,
         global.stageInfo.word[player.stage.current],
-        format(player.strange[0].total, { type: 'input', padding: true }),
+        format(player.strange[0].vacuum, { type: 'input', padding: true }),
         format(player.cosmon[0].total, { type: 'input', padding: 'exponent' }),
         format(player.cosmon[1].total, { type: 'input', padding: true }),
         `${player.inflation.vacuum}`,
@@ -573,20 +573,21 @@ const handleAutoResearchCreation = (index: number) => {
 export const loadoutsFinal = (load: number[]) => {
     if (!global.loadoutsInfo.open) { return; }
     const appeared = cloneArray(playerStart.tree[0]);
+    const max = global.treeInfo[0].max;
 
     let cost = 0;
     let string = '';
-    for (let i = 0, dupes = 0; i < load.length; i += dupes, dupes = 0) {
+    for (let i = 0; i < load.length; i += 2) {
         const current = load[i];
-        do {
+        const repeat = load[i + 1];
+        for (let l = 0; l < repeat; l++) {
+            if (appeared[current] >= max[current]) { break; }
             cost += calculateTreeCost(current, 0, appeared[current]);
-            appeared[current] += 1;
-            dupes++;
-        } while (load[i + dupes] === current);
-        if (dupes < 1) { continue; }
-        string += `${i > 0 ? ', ' : ''}${current + 1}${dupes !== 1 ? `x${dupes}` : ''}`;
+            appeared[current]++;
+        }
+        string += `${i > 0 ? ', ' : ''}${current + 1}${repeat !== 1 ? `x${repeat >= 99 ? 'M' : repeat}` : ''}`;
     }
-    global.loadoutsInfo.input = load;
+    global.loadoutsInfo.input = cloneArray(load);
     getQuery('#loadoutsEditLabel > span').textContent = format(cost, { padding: 'exponent' });
     (getId('loadoutsEdit') as HTMLInputElement).value = string;
 };
@@ -602,7 +603,7 @@ const loadoutsRecreate = () => {
         button.addEventListener('click', () => {
             const loadout = player.inflation.loadouts[i];
             (getId('loadoutsName') as HTMLInputElement).value = loadout[0];
-            loadoutsFinal(cloneArray(loadout[1]));
+            loadoutsFinal(loadout[1]);
             if (global.hotkeys.shift) { void loadoutsLoad(loadout[1]); }
         });
     }
@@ -610,7 +611,7 @@ const loadoutsRecreate = () => {
 const loadoutsSave = (saveDefault = false) => {
     if (saveDefault) {
         player.inflation.default = cloneArray(global.loadoutsInfo.input);
-        return Notify('Setting selected loadout as default');
+        return Notify('Saved as default loadout');
     }
     const name = (getId('loadoutsName') as HTMLInputElement).value;
     if (name.length === 0) { return; }
@@ -629,17 +630,24 @@ const loadoutsSave = (saveDefault = false) => {
 export const loadoutsLoad = async(loadout: number[], noConfirmation = true) => {
     if (!await inflationRefundUser(noConfirmation, true)) { return; }
 
-    for (let i = 0; i < loadout.length; i++) {
-        if (!checkUpgrade(loadout[i], 0, 'inflation')) { continue; }
-        buyStrangeness(loadout[i], 0, 'inflation', true);
-    }
+    loadoutsAutoLoad(loadout);
     numbersUpdate();
     if (globalSave.SRSettings[0]) { getId('SRMain').textContent = 'Loaded loadout'; }
+};
+export const loadoutsAutoLoad = (loadout: number[]) => {
+    for (let i = 0; i < loadout.length; i += 2) {
+        const current = loadout[i];
+        if (!checkUpgrade(current, 0, 'inflation')) { continue; }
+        for (let l = 0; l < loadout[i + 1]; l++) {
+            if (!buyStrangeness(current, 0, 'inflation', true)) { break; }
+        }
+    }
 };
 const loadoutsCurrent = () => {
     const array = [];
     for (let i = 0; i < player.tree[0].length; i++) {
-        for (let r = player.tree[0][i]; r > 0; r--) { array.push(i); }
+        if (player.tree[0][i] < 1) { continue; }
+        array.push(i, player.tree[0][i]);
     }
     loadoutsFinal(array);
 };
@@ -658,20 +666,30 @@ const loadoutsCurrent = () => {
     const { toggles, buildings } = player;
     const { buildingsInfo, upgradesInfo, strangenessInfo, milestonesInfo } = global;
     for (let s = 1; s < buildingsInfo.firstCost.length; s++) {
-        buildings[s] = [] as unknown as typeof buildings[0];
+        buildings[s] = [];
         toggles.buildings[s] = createArray(buildingsInfo.firstCost[s].length, false);
         buildingsInfo.producing[s] = [];
         for (let i = 0; i < buildingsInfo.firstCost[s].length; i++) {
             const start = i === 0 && s < 5 ? trueInfo.build0Start[s] : 0;
             buildings[s][i] = {
-                current: new Overlimit(start),
-                total: new Overlimit(start),
-                trueTotal: new Overlimit(start)
-            };
-            if (i !== 0) { buildings[s][i as 1].true = 0; }
+                current: new Overlimit(start)
+            } as typeof buildings[1][1];
+            if (i !== 0) {
+                buildings[s][i].true = 0;
+                buildings[s][i].created = false;
+            }
+            const hasReset = i === 0 || (s === 1 && (i === 3 || i === 5)) || (s === 2 && i === 1);
+            if (hasReset) {
+                buildings[s][i].reset = new Overlimit(start);
+                if ((s === 2 && i === 1) || s === 4) { buildings[s][i].stage = new Overlimit(start); } //s === 4 && i === 0
+            }
+            if (hasReset || (s === 5 && i === 3)) {
+                buildings[s][i].total = [new Overlimit(start), new Overlimit(i === 0 && s < 5 ? vacuumStart.false.build0Start[s] : 0)];
+            }
             buildingsInfo.producing[s as 0][i] = new Overlimit(0);
         }
         buildingsInfo.increaseStart[s] = cloneArray(buildingsInfo.increase[s]);
+        toggles.waitX[s] = 2; //Just in case
     }
     trueInfo.buildS1Cost = cloneArray(buildingsInfo.firstCost[1]);
     toggles.verses = createArray(player.verses.length, false);
@@ -1038,9 +1056,7 @@ try { //Start everything
     let oldVersion = player.version;
     const save = localStorage.getItem(specialHTML.localStorage.selected);
     if (save !== null) {
-        const parsed = JSON.parse(atob(save));
-        if (parsed.version === 'v0.3.0') { throw new Error('Export save file, new testing will not allow safe file transference back to main website'); }
-        oldVersion = updatePlayer(parsed);
+        oldVersion = updatePlayer(JSON.parse(atob(save)));
     } else {
         prepareVacuum(false); //Set buildings values
         updatePlayer(deepClone(playerStart), false);
@@ -1134,6 +1150,9 @@ try { //Start everything
                 numbersUpdate();
             } else if (i === 8) {
                 getId('alertCancel')[globalSave.toggles[8] ? 'after' : 'before'](getId('alertConfirm'));
+            } else if (i === 12) {
+                stageUpdate(false);
+                if (!global.stageInfo.activeVisual.includes(player.stage.active)) { switchStage(global.stageInfo.activeVisual[0]); }
             }
         });
     }
@@ -1287,9 +1306,9 @@ try { //Start everything
             const window = getQuery('#buyAnyMain > label');
             showAndFix(window);
             const change = () => {
-                let value = input.value === '' ? playerStart.toggles.shop.input : Math.trunc(Number(input.value));
-                if (!isFinite(value)) { value = playerStart.toggles.shop.input; }
-                player.toggles.shop.input = value;
+                let value = Math.trunc(Number(input.value));
+                if (input.value === '' || !isFinite(value)) { value = playerStart.toggles.buyX; }
+                player.toggles.buyX = value;
                 input.value = format(value, { type: 'input' });
                 numbersUpdate();
             };
@@ -1305,9 +1324,9 @@ try { //Start everything
             const window = getQuery('#autoWaitMain > label');
             showAndFix(window);
             const change = () => {
-                let value = input.value === '' ? 2 : Math.max(Number(input.value), 1);
-                if (!isFinite(value)) { value = 2; }
-                player.toggles.shop.wait[player.stage.active] = value;
+                let value = Math.max(Number(input.value), 1);
+                if (input.value === '' || !isFinite(value)) { value = 2; }
+                player.toggles.waitX[player.stage.active] = value;
                 input.value = format(value, { type: 'input' });
             };
             input.addEventListener('change', change);
@@ -1330,8 +1349,8 @@ try { //Start everything
         } else if (global.lastChallenge[0] === 1) {
             if (player.challenges.active === 1) { return Notify(`Can't be toggled while inside ${global.challengesInfo[1].name}`); }
             global.april.quantum = !global.april.quantum;
-            numbersUpdate();
             visualUpdate();
+            numbersUpdate();
         } else if (global.lastChallenge[0] === 2) {
             enableLightness();
         }
@@ -1362,6 +1381,19 @@ try { //Start everything
                 clickFunc();
             });
         }
+    } {
+        const input = getQuery('#maxImprovedOffline > input') as HTMLInputElement;
+        input.addEventListener('change', () => {
+            if (player.challenges.active !== null) {
+                input.value = `${player.toggles.improvedOffline}`;
+                return;
+            }
+            let value = Math.min(Math.max(Math.trunc(Number(input.value)), 0), 4);
+            if (input.value === '' || isNaN(value)) { value = 4; }
+            player.toggles.improvedOffline = value;
+            input.value = `${value}`;
+            for (let i = 0; i < global.challengesInfo.length; i++) { assignChallengeInformation(i); }
+        });
     }
 
     /* Upgrade tab */
@@ -1623,8 +1655,8 @@ try { //Start everything
                 }, { once: true });
             }
             window.style.display = '';
-            numbersUpdate();
             visualUpdate();
+            numbersUpdate();
         };
         button.addEventListener('mouseenter', () => open());
         if (SR) { button.addEventListener('focus', () => open(true)); }
@@ -1780,22 +1812,24 @@ try { //Start everything
         if (globalSave.SRSettings[0]) { getId('inflationLoadouts').ariaExpanded = `${global.loadoutsInfo.open}`; }
     });
     getId('loadoutsEdit').addEventListener('change', () => {
-        const first = (getId('loadoutsEdit') as HTMLInputElement).value.split(/[., ]+/);
-        const final = [];
-        const remains = cloneArray(global.treeInfo[0].max);
+        const first = (getId('loadoutsEdit') as HTMLInputElement).value.toLowerCase().split(/[., ]+/);
+        const final: number[] = [];
         for (let i = 0; i < first.length; i++) {
             const index = first[i].indexOf('x');
             let repeat = 1;
             if (index !== -1) {
-                repeat = Math.max(Number(first[i].slice(index + 1)), 0);
+                const string = first[i].slice(index + 1);
+                repeat = string === 'M' ? 99 : Math.min(Math.trunc(Number(string)), 255);
                 if (isNaN(repeat)) { repeat = 1; }
+                if (repeat < 1) { continue; }
                 first[i] = first[i].slice(0, index);
             }
             const number = Math.trunc(Number(first[i]) - 1);
             if (!checkUpgrade(number, 0, 'inflation')) { continue; }
-            if (repeat > remains[number]) { repeat = remains[number]; }
-            remains[number] -= repeat;
-            for (let r = 0; r < repeat; r++) { final.push(number); }
+            const length = final.length;
+            if (final[length - 2] === number) {
+                final[length - 1] += repeat;
+            } else { final.push(number, repeat); }
         }
         loadoutsFinal(final);
     });
@@ -1880,7 +1914,7 @@ try { //Start everything
                 body.addEventListener('click', fullClose, { capture: true });
             }
             showAndFix(html);
-            if (number === 0) { visualUpdate(); }
+            visualUpdate();
         };
         button.addEventListener('click', () => open());
         if (PC) { button.addEventListener('mouseenter', () => open(true)); }
@@ -1905,32 +1939,32 @@ try { //Start everything
     } {
         const input = getId('vaporizationInput') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.vaporization.input[0] : Number(input.value);
-            if (!isFinite(value) || value <= 1) { value = playerStart.vaporization.input[0]; }
+            let value = Math.max(Number(input.value), 1.00001);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.vaporization.input[0]; }
             player.vaporization.input[0] = value;
             input.value = format(value, { type: 'input' });
         });
     } {
         const input = getId('vaporizationInputMax') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.vaporization.input[1] : Number(input.value);
-            if (!isFinite(value)) { value = playerStart.vaporization.input[1]; }
+            let value = Number(input.value);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.vaporization.input[1]; }
             player.vaporization.input[1] = value;
             input.value = format(value, { type: 'input' });
         });
     } {
         const input = getId('collapseInput') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.collapse.input[0] : Number(input.value);
-            if (!isFinite(value) || value <= 1) { value = playerStart.collapse.input[0]; }
+            let value = Math.max(Number(input.value), 1.00001);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.collapse.input[0]; }
             player.collapse.input[0] = value;
             input.value = format(value, { type: 'input' });
         });
     } {
         const input = getId('collapseInputWait') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.collapse.input[1] : Number(input.value);
-            if (!isFinite(value)) { value = playerStart.collapse.input[1]; }
+            let value = Number(input.value);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.collapse.input[1]; }
             player.collapse.input[1] = value;
             input.value = format(value, { type: 'input' });
         });
@@ -1960,24 +1994,24 @@ try { //Start everything
     } {
         const input = getId('mergeInput') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.merge.input[0] : Math.trunc(Number(input.value));
-            if (!isFinite(value)) { value = playerStart.merge.input[0]; }
+            let value = Math.trunc(Number(input.value));
+            if (input.value === '' || !isFinite(value)) { value = playerStart.merge.input[0]; }
             player.merge.input[0] = value;
             input.value = format(value, { type: 'input' });
         });
     } {
         const input = getId('mergeInputSince') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.merge.input[1] : Number(input.value);
-            if (!isFinite(value)) { value = playerStart.merge.input[1]; }
+            let value = Number(input.value);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.merge.input[1]; }
             player.merge.input[1] = value;
             input.value = format(value, { type: 'input' });
         });
     } {
         const input = getId('nucleationInput') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? playerStart.darkness.input : Number(input.value);
-            if (!isFinite(value) || value <= 1) { value = playerStart.darkness.input; }
+            let value = Math.max(Number(input.value), 1.00001);
+            if (input.value === '' || !isFinite(value)) { value = playerStart.darkness.input; }
             player.darkness.input = value;
             input.value = format(value, { type: 'input' });
         });
@@ -2010,16 +2044,19 @@ try { //Start everything
             player.cosmon[1].total += value;
             exportReward[3] = Math.max(exportReward[3] - value, 0);
         }
+        const index = player.inflation.vacuum ? 0 : 1;
         if (exportReward[2] > 0) {
             const value = exportReward[2] / claimPer * conversion;
             player.strange[1].current += value;
-            player.strange[1].total += value;
+            player.strange[1].vacuum += value;
+            player.strange[1].total[index] += value;
             exportReward[2] = Math.max(exportReward[2] - value, 0);
             assignBuildingsProduction.strange1();
         } {
             const value = (exportReward[1] / claimPer + 1) * conversion;
             player.strange[0].current += value;
-            player.strange[0].total += value;
+            player.strange[0].vacuum += value;
+            player.strange[0].total[index] += value;
             exportReward[1] = Math.max(exportReward[1] - value, 0);
             assignBuildingsProduction.strange0();
         }
@@ -2153,7 +2190,7 @@ try { //Start everything
                     prepareVacuum(false);
                 }
                 resetVacuum(1);
-            } else { return void Alert(`Input '${value}' doesn't match anything`); }
+            } else { return void Alert(`Input 'dev reset ${value}' doesn't match anything`); }
         } else if (lower.includes('dev refund')) {
             value = lower[10] === ' ' ? value.slice(11) :
                 await Prompt("Which reset tier Upgrades to refund:\n(Free Upgrades are not re-rewarded, doesn't adjust any extra values, forces save file reload)\n'Strange quarks', 'Cosmons'");
@@ -2164,13 +2201,13 @@ try { //Start everything
                     player.strangeness[i] = cloneArray(playerStart.strangeness[i]);
                 }
                 if (!player.inflation.vacuum) { player.strangeness[6][3] = 0; }
-                player.strange[0].current = player.strange[0].total;
+                player.strange[0].current = player.strange[0].vacuum;
             } else if (value === 'cosmons') {
                 player.tree[1] = cloneArray(playerStart.tree[1]);
                 player.cosmon[1].current = player.cosmon[1].total;
-            } else { return void Alert(`Input '${value}' doesn't match anything`); }
+            } else { return void Alert(`Input 'dev refund ${value}' doesn't match anything`); }
             updatePlayer(player, false);
-        } else if (value === 'dev export') {
+        } else if (lower === 'dev export') {
             exportReward(true);
         } else if (lower === 'achievement' || lower === 'secret achievement') {
             Notify(`Unlocked a new ${lower === 'secret achievement' ? 'super secret' : ''} Achievement! (If there were any)`);
@@ -2244,8 +2281,8 @@ try { //Start everything
     } {
         const input = getId('numbersInterval') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? globalSaveStart.intervals.numbers : Math.min(Math.max(Math.trunc(Number(input.value)), 40), 200);
-            if (!isFinite(value)) { value = globalSaveStart.intervals.numbers; }
+            let value = Math.min(Math.max(Math.trunc(Number(input.value)), 40), 200);
+            if (input.value === '' || !isFinite(value)) { value = globalSaveStart.intervals.numbers; }
             globalSave.intervals.numbers = value;
             input.value = `${value}`;
             saveGlobalSettings();
@@ -2254,8 +2291,8 @@ try { //Start everything
     } {
         const input = getId('visualInterval') as HTMLInputElement;
         input.addEventListener('change', () => {
-            let value = input.value === '' ? globalSaveStart.intervals.visual : Math.min(Math.max(Math.trunc(Number(input.value)), 200), 2000);
-            if (!isFinite(value)) { value = globalSaveStart.intervals.visual; }
+            let value = Math.min(Math.max(Math.trunc(Number(input.value)), 200), 2000);
+            if (input.value === '' || !isFinite(value)) { value = globalSaveStart.intervals.visual; }
             globalSave.intervals.visual = value;
             input.value = `${value}`;
             saveGlobalSettings();
@@ -2265,12 +2302,9 @@ try { //Start everything
         const input = getId('autoSaveInterval') as HTMLInputElement;
         input.addEventListener('change', () => {
             let value = Math.trunc(Number(input.value));
-            if (input.value !== '') {
-                const negative = value < 0;
-                value = Math.min(Math.max(Math.abs(value), 4), 3600) * 1000;
-                if (negative) { value *= -1; }
-                if (!isFinite(value)) { value = globalSaveStart.intervals.autoSave; }
-            } else { value = globalSaveStart.intervals.autoSave; }
+            const negative = value < 0;
+            value = Math.min(Math.max(Math.abs(value), 4), 3600) * (negative ? -1000 : 1000);
+            if (input.value === '' || !isFinite(value)) { value = globalSaveStart.intervals.autoSave; }
             globalSave.intervals.autoSave = value;
             input.value = `${value / 1000}`;
             saveGlobalSettings();
@@ -2387,7 +2421,7 @@ try { //Start everything
         if (URLData.stage !== undefined) {
             const numberTest = Number(URLData.stage);
             const stage = !isNaN(numberTest) ? numberTest : global.stageInfo.word.indexOf(`${URLData.stage[0].toUpperCase()}${URLData.stage.slice(1).toLowerCase()}`);
-            if (global.stageInfo.activeAll.includes(stage)) {
+            if (global.stageInfo.activeVisual.includes(stage)) {
                 player.stage.active = stage;
                 global.trueActive = stage;
             }

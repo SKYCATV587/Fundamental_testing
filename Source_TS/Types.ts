@@ -1,15 +1,7 @@
 import type Overlimit from './Limit';
 
-type building = {
-    /** Self-made */
-    true: number
-    current: Overlimit
-    /** This pre-Stage reset */
-    total: Overlimit
-    /** This Stage */
-    trueTotal: Overlimit
-};
 type verse = {
+    /** Self-made */
     true: number
     current: number
     total: number
@@ -133,7 +125,20 @@ export interface playerType {
         vacuum: number
         stage: number
     }
-    buildings: Array<[Omit<building, 'true'>, ...building[]]>
+    /** Structure [5][0] doesn't exist */
+    buildings: Array<Array<{
+        /** Self-made, doesn't exist on 0th index */
+        true: number
+        /** Has been created this Stage reset, doesn't exist on 0th index */
+        created: boolean
+        current: Overlimit
+        /** This reset, stops counting self-made once passive generation unlocked, exist only on 0th Index, Drops and Molecules */
+        reset: Overlimit
+        /** This Stage,  stops counting self-made once passive generation unlocked, only exist on Stardust and Drops */
+        stage: Overlimit
+        /** Doesn't count self-made, exist only on 0th Index, Drops, Molecules and Galaxies, [true, false] Vacuum */
+        total: Overlimit[]
+    }>>
     verses: [Omit<verse, 'true'> & {
         /** [True, false, void, supervoid] */
         true: [number, number, number, number]
@@ -144,7 +149,10 @@ export interface playerType {
     }, ...verse[]]
     strange: Array<{
         current: number
-        total: number
+        /** This Vacuum reset */
+        vacuum: number
+        /** Doesn't include starting values, [true, false] Vacuum */
+        total: number[]
     }>
     cosmon: Array<{
         current: number
@@ -185,10 +193,9 @@ export interface playerType {
         buildings: boolean[][]
         verses: boolean[]
         supervoid: boolean
-        shop: {
-            input: number
-            wait: number[]
-        }
+        buyX: number
+        waitX: number[]
+        improvedOffline: number
     }
     history: {
         stage: {
@@ -205,6 +212,8 @@ export interface playerType {
     /** Mostly only for visuals */
     progress: {
         main: number
+        /** Highest reached non-self-made Universes */
+        universe: number
         element: number
         void: number[]
         quantum?: number
@@ -312,6 +321,8 @@ export interface globalType {
         costName: string[]
         /** Reference never changes */
         activeAll: number[]
+        /** Which Stages are active for visual navigation */
+        activeVisual: number[]
     }
     dischargeInfo: {
         energyType: number[][]
@@ -623,8 +634,8 @@ export interface globalSaveType {
     /** [Right, bottom] */
     resourcesXY: [string, string]
     /** Hotkeys type[0], Elements as tab[1], Allow text selection[2], Footer on top[3], Hide global stats[4],
-     * Hide main scrollbar[5], Milestone notifications[6], Autosave on blur[7], Swap alert buttons[8],
-     * Auto accept Offline[9], Alternative global stats[10], Combined Numpad and Numbers[11] */
+     * Hide main scrollbar[5], Milestone notifications[6], Autosave on blur[7], Swap alert buttons[8], Auto accept Offline[9],
+     * Alternative global stats[10], Combined Numpad and Numbers[11], Show all Structures/Upgrades/Stages[12] */
     toggles: boolean[]
     /** Point[0], Separator[1] */
     format: [string, string]
@@ -719,8 +730,10 @@ export interface calculateEffectsType {
     dustDelay: () => number
     dustHardcap: () => number
     mass: (post?: boolean) => number
-    star: Array<(post?: boolean) => number>
-    massGain: () => number
+    star: [(post?: boolean) => number,
+        (post?: boolean, element12?: boolean, element22?: boolean) => number,
+    (post?: boolean) => number]
+    massGain: (element3?: boolean, element5?: boolean) => number
     S4Shared: () => Overlimit
     S4Research0_base: (S4Research2?: number) => number
     S4Research0: (base?: number) => number
@@ -744,6 +757,7 @@ export interface calculateEffectsType {
     S5Extra3Max: (unsafe?: boolean) => number
     S5Extra5: (level?: number) => number
     element6: () => number
+    element21: () => number
     element24_power: () => number
     element24: () => Overlimit
     element26: () => number

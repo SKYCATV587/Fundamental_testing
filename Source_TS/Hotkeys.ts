@@ -2,7 +2,7 @@ import { global, player } from './Player';
 import { checkTab } from './Check';
 import { numbersUpdate, switchTab, visualUpdate } from './Update';
 import { buyBuilding, buyStrangeness, buyUpgrades, buyVerse, collapseResetUser, dischargeResetUser, endResetUser, enterExitChallengeUser, mergeResetUser, nucleationResetUser, rankResetUser, stageResetUser, switchStage, toggleChallengeTypeUser, vaporizationResetUser } from './Stage';
-import { getId, loadoutsLoad, pauseGameUser, simulateOffline, toggleSwap } from './Main';
+import { getId, loadoutsFinal, loadoutsLoad, pauseGameUser, simulateOffline, toggleSwap } from './Main';
 import { Notify, globalSave, specialHTML } from './Special';
 import type { hotkeysList, numbersList } from './Types';
 
@@ -35,7 +35,11 @@ const basicFunctions: Record<hotkeysList, () => void> = {
         global.hotkeys.last = 'toggle11';
         toggleSwap(11, 'auto', true);
     },
-    loadoutI: () => void loadoutsLoad(player.inflation.default),
+    loadoutI: () => {
+        if (global.hotkeys.last === 'loadoutI') { return; }
+        loadoutsFinal(player.inflation.default);
+        void loadoutsLoad(player.inflation.default);
+    },
     discharge: () => void dischargeResetUser(),
     toggleDischarge: () => {
         if (global.hotkeys.last === 'toggle1') { return; }
@@ -389,7 +393,7 @@ export const changeSubtab = (direction: 'down' | 'up') => {
 };
 
 const changeStage = (direction: 'left' | 'right') => {
-    const activeAll = global.stageInfo.activeAll;
+    const activeAll = global.stageInfo.activeVisual;
     if (activeAll.length === 1) { return; }
     let index = activeAll.indexOf(player.stage.active);
 

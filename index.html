@@ -266,7 +266,7 @@
                             <p class="grayText"><span class="aprilLight">Dark</span> matter softcap starts at <span id="darkSoftcap" class="cyanText">0</span></p>
                             <p id="nucleationBoostTotal" class="grayText">Total boost after Nucleation: <span class="blueText">0</span></p>
                             <p id="darkEnergySpent" class="grayText">Missing <span class="aprilLight">Dark</span> energy: <span class="orangeText">0</span></p>
-                            <p id="mergeResetsS6" class="darkvioletText">Merge resets: <span>0</span> | <span class="greenText">1</span> Max<span id="mergeResetsS6Safe" class="hasTitle" data-title="Max resets before Universe cost increases while keeping same cost to resets ration"> (<span class="greenText">1</span> Safe)</span></p>
+                            <p id="mergeResets" class="darkvioletText">Merge resets: <span>0</span> | <span class="greenText">1</span> Max<span id="mergeResetsSafe" class="hasTitle" data-title="Max resets before Universe cost increases while keeping same cost to resets ration"> (<span class="greenText">1</span> Safe)</span></p>
                             <article id="mergeScore" class="stage6borderImage" aria-label="Merge score">
                                 <p id="mergeScore0" class="grayText"><span>Galaxies:</span> <span id="mergeScore0Cur" class="greenText">0</span> <span>(<span class="greenText">1</span> per)</span></p>
                                 <p id="mergeScore1" class="grayText"><span>Groups:</span> <span id="mergeScore1Cur" class="greenText">0</span> <span>(<span class="greenText">2</span> per)</span></p>
@@ -289,7 +289,7 @@
                     <div id="challengesMain">
                         <article aria-label="Challenges">
                             <input type="image" src="Used_art/Void.png" alt="Void" draggable="false" id="challenge1" aria-controls="challengeMultiline challengeTimeLimit">
-                            <input type="image" src="Used_art/False%20vacuum.png" alt="Vacuum information" draggable="false" id="challenge2" aria-controls="challengeMultiline challengeTimeLimit vacuumInfo">
+                            <input type="image" src="Used_art/False%20vacuum.png" alt="Vacuum stability" draggable="false" id="challenge2" aria-controls="challengeMultiline challengeTimeLimit">
                             <input type="image" src="Used_art/Darkness.png" alt="Darkness" draggable="false" id="challenge3" aria-controls="challengeMultiline challengeTimeLimit">
                         </article>
                         <div>
@@ -297,12 +297,6 @@
                                 <h3 class="bigWord"><button type="button" id="challengeName" class="selectBtn" disabled>Missing</button><span id="challengeActive" class="greenText" style="display: none;">, active</span></h3>
                                 <div id="challengeMultiline"></div>
                                 <p id="challengeTimeLimit" class="blueText"><span>Time limit</span> is <span class="cyanText">1 eons</span></p>
-                                <article id="vacuumInfo">
-                                    <h3 class="darkorchidText bigWord">Vacuum information</h3>
-                                    <p class="orchidText">Vacuum state: <span id="vacuumInfoState">false</span> | Resets: <span id="vacuumInfoResets" class="darkorchidText">0</span></p>
-                                    <p id="vacuumInfoGain" class="darkvioletText">Current Inflatons gain: <span>0</span><span id="vacuumInfoGainExtra"> + <span class="redText">1</span></span> | Rate: <span>0 per eon</span></p>
-                                    <p class="orchidText">Time since last reset: <span id="vacuumInfoTime" class="darkorchidText">0</span><span id="vacuumInfoTimeReal"> (Real: <span class="darkorchidText">0</span>)</span></p>
-                                </article>
                             </section>
                             <article id="challengeRewards" aria-labelledby="voidRewardsHead stabilityRewardsHead darknessTier">
                                 <button type="button" id="voidRewardsHead" class="selectBtn darkvioletText bigWord" style="display: none;">Void rewards:</button>
@@ -325,6 +319,7 @@
                     </div>
                     <div class="togglesDiv">
                         <p><label class="whiteText">Require confirmation to exit current Challenge <button type="button" id="toggleNormal7" class="toggleNormal">ON</button></label><span id="autoChallengeExit"> | <label class="whiteText">Automatically exit after running out of time <button type="button" id="toggleNormal3" class="toggleNormal">ON</button></label></span></p>
+                        <label id="maxImprovedOffline" class="whiteText">Max allowed effective level of 'Improved offline' for Challenge time reduction and global speed buff <input type="number" step="1" min="0" max="4" value="4" class="miniInput"></label>
                     </div>
                 </section>
             </section>
@@ -1013,7 +1008,7 @@
                                 <button type="button" id="loadoutsDelete" class="hollowButton">Delete</button>
                             </div>
                             <label id="loadoutsEditLabel"><span class="hasTitle" data-title="Inflatons required">0</span><input type="text" id="loadoutsEdit" autocomplete="off"></label>
-                            <p id="loadoutsList">Saved: <span></span><button type="button" id="loadoutsLoadCurrent" class="selectBtn greenText">Current</button>, <button type="button" id="loadoutsLoadDefault" class="selectBtn greenText hasTitle" data-title="Saved by shift clicking 'Save'">Default</button></p>
+                            <p id="loadoutsList">Saved: <span></span><button type="button" id="loadoutsLoadCurrent" class="selectBtn greenText">Current</button>, <button type="button" id="loadoutsLoadDefault" class="selectBtn greenText hasTitle" data-title="Can be loaded through hotkeys, saved by shift clicking 'Save'">Default</button></p>
                             <p class="center">(Can click shift to quick load and refund)</p>
                         </article>
                         <div id="inflationText" class="descriptionText darkvioletText">
@@ -1030,6 +1025,7 @@
                             <p id="inflationSupervoid1">Indestructible matter ‒ Make self-made Preons and related Energy immune to pre-Stage resets</p>
                             <p id="inflationSupervoid2">Passive Ranks ‒ Improve second level of 'Automatic Rank' by making Ranks not to reset anything and more</p>
                             <p id="inflationSupervoid3">Improved conservation ‒ Remove Stage requirements from Conservation of 'Mass' and 'Energy' Strangeness</p>
+                            <p id="inflationSupervoid4">Boundless Mass ‒ Deuterium no longer gets disabled for Preons and Preons hardcap is now ^<span>0.1</span> softcap instead</p>
                             <p>(Click this '<button type="button" id="voidSwitchFall" class="selectBtn">Void</button>' button or identical one in Advanced subtab to toggle into or out of the Supervoid)</p>
                         </article>
                         <section id="endMilestone1"><h4>Requires 1 Big Crunch:</h4><span>Start End resets with bonus Universes equal to the highest sum of all self-made Universe types on any End reset<br>Exports can fully claim Strange quarks and Strangelets storages</span></section>
@@ -1064,10 +1060,10 @@
                                     <button type="button" id="toggleConfirm0" class="toggleConfirm">Safe</button>
                                     <button type="button" id="toggleAuto0Info" class="hollowButton stageAllBorderButton" aria-label="Settings" aria-haspopup="menu" aria-controls="toggleAuto0Menu">!</button>
                                     <div id="toggleAuto0Menu" class="popUpMenu" role="menu" aria-label="Settings menu" style="display: none;">
-                                        <label id="stageAutoInterstellar1">Perform <span>Interstellar </span>Stage reset when related mode value is at least <input type="number" id="stageInput" step="any">, doesn't reset if set to 0 or less</label>
-                                        <label id="stageAutoInterstellar2">Current mode value is <input type="number" id="stageInputType" class="miniInput" step="1"> ‒ <span id="stageAutoType">placeholder</span> (<span>2</span> modes available)</label>
-                                        <label id="stageAutoFalse">Reset pre-Interstellar Stages only if all Milestones are maxed <button type="button" id="toggleNormal2" class="toggleNormal">ON</button>, ignored if time limit is reached</label>
+                                        <label id="stageAutoInterstellar1">Perform Interstellar Stage reset when related mode value is at least <input type="number" id="stageInput" step="any">, doesn't reset if set to 0 or less</label>
+                                        <label id="stageAutoInterstellar2">Current mode value is <input type="number" id="stageInputType" class="miniInput" step="1">, interpreted as <span>1</span> ‒ <span id="stageAutoType">placeholder</span> (<span>2</span> modes available)</label>
                                         <label id="stageAutoMerge">Auto disable if still capable to do more automatic Merges <button type="button" id="toggleNormal4" class="toggleNormal">ON</button>, ignored if value for minimum Galaxies is above 0</label>
+                                        <label id="stageAutoFalse">Reset pre-Interstellar Stages only if all Milestones are maxed <button type="button" id="toggleNormal2" class="toggleNormal">ON</button>, ignored if time limit is reached</label>
                                         <label id="stageAutoAbyss">Reset Abyss Stage <button type="button" id="toggleNormal6" class="toggleNormal">ON</button></label>
                                     </div>
                                 </div>
@@ -1105,7 +1101,7 @@
                                     <button type="button" id="toggleConfirm4" class="toggleConfirm">Safe</button>
                                     <button type="button" id="toggleAuto4Info" class="hollowButton stage6borderButton" aria-label="Settings" aria-haspopup="menu" aria-controls="toggleAuto4Menu">!</button>
                                     <div id="toggleAuto4Menu" class="popUpMenu" style="display: none;" role="menu" aria-label="Settings menu">
-                                        <p><label>Collapse when boost from doing it has reached at least <input type="number" id="collapseInput" step="any"></label> or <label>if Solar mass will increase to at least <span id="collapsePoints"></span><input type="number" id="collapseAddNewPoint" step="any" inputmode="text"></label><br>(<span id="collapsePointsMax">Maximum value is 40</span>, writing number with a minus will remove it and 0 will remove all)</p>
+                                        <p><label>Collapse when boost from doing it has reached at least <input type="number" id="collapseInput" step="any"></label> or <label>if Solar mass will increase to at least <span id="collapsePoints"></span><input type="number" id="collapseAddNewPoint" step="any" inputmode="text"></label><br>(Writing number with a minus will remove it and 0 will remove all)</p>
                                         <label id="collapseCapped">Prevent auto Collapse if Solar mass can be hardcapped within <input type="number" id="collapseInputWait" step="any" inputmode="text"> seconds and not yet hardcapped, always prevented if value is at least 1e60</label>
                                     </div>
                                 </div>
@@ -1117,8 +1113,7 @@
                                     <button type="button" id="toggleConfirm5" class="toggleConfirm">Safe</button>
                                     <button type="button" id="toggleAuto9Info" class="hollowButton stage5borderButton" aria-label="Settings" aria-haspopup="menu" aria-controls="toggleAuto9Menu">!</button>
                                     <div id="toggleAuto9Menu" class="popUpMenu" style="display: none;" role="menu" aria-label="Settings menu">
-                                        <div id="mergeMain"><p><label>Merge if current self-made Galaxies are at least <input type="number" id="mergeInput" step="1"></label> and <label><input type="number" id="mergeInputSince" step="any"> seconds passed since last Galaxy<span id="mergeSolarWait">, will wait for Solar mass hardcap instead if set to 0</span></label></p>
-                                        <p>(Requires for auto Collapse to fail to reset)</p></div>
+                                        <p><label>Merge if current self-made Galaxies are at least <input type="number" id="mergeInput" step="1"></label> and <label><input type="number" id="mergeInputSince" step="any"> seconds passed since last Galaxy, will wait for Solar mass hardcap instead if set to 0</label> (Requires for auto Collapse to fail to reset)</p>
                                         <label id="mergeVacuumClear">Change current Vacuum state to true <button type="button" id="toggleNormal5" class="toggleNormal">ON</button>, if false Vacuum wasn't cleared yet</label>
                                     </div>
                                 </div>
@@ -1165,9 +1160,9 @@
                                     <h3 class="whiteText center">Any of these can be added for extra information of the save file</h3>
                                     <p class="mainText">[version] - <span class="whiteText">for game version</span></p>
                                     <p id="saveFileNameStage" class="stageText">[stage] - <span class="whiteText">for current Stage</span></p>
-                                    <p id="saveFileNameStrange" class="greenText">[strange] - <span class="whiteText">for total Strange quarks</span></p>
-                                    <p id="saveFileNameInflaton" class="darkvioletText">[inflaton] - <span class="whiteText">for total Inflatons</span></p>
-                                    <p id="saveFileNameCosmon" class="darkvioletText">[cosmon] - <span class="whiteText">for total Cosmons</span></p>
+                                    <p id="saveFileNameStrange" class="greenText">[strange] - <span class="whiteText">for total Strange quarks this reset</span></p>
+                                    <p id="saveFileNameInflaton" class="darkvioletText">[inflaton] - <span class="whiteText">for total Inflatons this reset</span></p>
+                                    <p id="saveFileNameCosmon" class="darkvioletText">[cosmon] - <span class="whiteText">for total Cosmons this reset</span></p>
                                     <p id="saveFileNameVacuum" class="orchidText">[vacuum] - <span class="whiteText">for current state of Vacuum</span></p>
                                     <p id="saveFileNameGalaxy" class="grayText">[galaxy] - <span class="whiteText">for current Galaxies</span></p>
                                     <p id="saveFileNameUniverse" class="darkvioletText">[universe] - <span class="whiteText">for current Universes</span></p>
@@ -1208,6 +1203,7 @@
                             <li><label class="hasTitle" data-title="Game must be not paused for this to work">Autosave on tab out or page refresh<button type="button" id="globalToggle7" class="specialToggle">OFF</button></label></li>
                             <li><label>Auto accept Offline time<button type="button" id="globalToggle9" class="specialToggle">OFF</button></label><button type="button" id="warpButton" class="hollowButton">0 Warps</button></li>
                             <li id="autoStageSwitch"><label class="hasTitle" data-title="Automatically clicks new Stages in the footer">Automatically change active Stage<button type="button" id="toggleNormal0" class="toggleNormal">OFF</button></label></li>
+                            <li id="forceShow" class="hasTitle" data-title="Prevents Stages, Structures, Upgrades and more from being hidden if they can be unlocked quickly or in current Stage reset"><label>Always show all in-Stage unlocks<button type="button" id="globalToggle12" class="specialToggle">OFF</button></label></li>
                             <li>Format type: <label>point <input type="text" id="decimalPoint" class="miniInput" maxlength="1" autocomplete="off"></label>, <label>separator <input type="text" id="thousandSeparator" class="miniInput" maxlength="1" autocomplete="off"></label></li>
                             <li id="MDLi"><label>Mobile device support<button type="button" id="MDToggle0" class="specialToggle" aria-description="Not supported for Screen readers">OFF</button></label><button type="button" id="fullscreenButton" class="hollowButton">Fullscreen</button></li>
                             <li id="SRLi"><label>Screen reader support<button type="button" id="SRToggle0" class="specialToggle">OFF</button></label></li>
@@ -1252,84 +1248,119 @@
                         <p>Started playing: <span class="whiteText"><span id="firstPlay">00.00.0000, 00:00:00</span> (<span id="firstPlayAgo">0 seconds</span> ago)</span> | Online time: <span id="onlineTotal" class="whiteText">0 seconds</span><span id="offlineStorage"> | Offline storage <span class="whiteText">0 seconds</span></span></p>
                         <p id="exportStats" class="hasTitle" data-title="Value inside parentheses is storage and is equal to the highest reset value">Max export: <span id="exportQuarksMax">1</span> <span class="whiteText">Strange quarks</span><span id="exportStrangeletsMax">, <span>0</span> <span class="whiteText">Strangelets</span></span><span id="exportCosmonMax">, <span>0</span> <span class="whiteText">Cosmons</span></span> in <span id="exportTimeToMax" class="whiteText">24 hours</span></p>
                         <p id="universesExtraStats">Highest self-made Universes on End resets: <span class="whiteText">0</span><span id="trueUniversesLow"> | Lowest <span class="aprilLightness">Darkness</span> completion: <span class="whiteText">0</span></span></p>
-                        <p id="endResets">Big Crunches: <span class="whiteText">0</span> | Big Rips: <span id="endResetsType2" class="whiteText">0</span> | Big Freezes: <span id="endResetsType3" class="whiteText">0</span></p>
-                        <p id="stageResets">Stage resets: <span class="whiteText">0</span></p>
+                        <p id="stageResets">Stage resets: <span class="whiteText">0</span><span id="vacuumResets"> | Vacuum resets: <span class="whiteText">0</span></span><span id="endResets"> | Big Crunches: <span class="whiteText">0</span> | Big Rips: <span id="endResetsType2" class="whiteText">0</span> | Big Freezes: <span id="endResetsType3" class="whiteText">0</span></span></p>
+                        <p id="vacuumState">Vacuum state: <span class="whiteText">false</span> | Time since last Vacuum reset: <span id="vacuumTime" class="whiteText">0</span><span id="vacuumTimeReal"> (Real: <span class="whiteText">0</span>)</span></p>
                         <article class="statsWindows" aria-label="Structures">
-                            <section id="building0Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building0S1Stats">
+                                <h4 class="cyanText bigWord">Quarks</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building0StatTotal" class="whiteText">0</span>
-                                <div>
+                                    <span id="building0S1StatReset" class="whiteText">0</span>
                                 </div>
+                                <div>
                                     <p>Total:</p>
-                                    <span id="building0StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building0S1StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building1Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building5S1Stats">
+                                <h4 class="cyanText bigWord">Molecules</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building1StatTotal" class="whiteText">0</span>
+                                    <span id="building5S1StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building1StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building5S1StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building2Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building0S2Stats">
+                                <h4 class="blueText bigWord">Moles</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building2StatTotal" class="whiteText">0</span>
+                                    <span id="building0S2StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building2StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building0S2StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building3Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building1S2Stats">
+                                <h4 class="blueText bigWord">Drops</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building3StatTotal" class="whiteText">0</span>
+                                    <span id="building1S2StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building3StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building1S2StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building4Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building0S3Stats">
+                                <h4 class="grayText bigWord">Mass</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building4StatTotal" class="whiteText">0</span>
+                                    <span id="building0S3StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building4StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building0S3StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building5Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building0S4Stats">
+                                <h4 class="orangeText bigWord">Stardust</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building5StatTotal" class="whiteText">0</span>
+                                    <span id="building0S4StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building5StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building0S4StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
-                            <section id="building6Stats">
-                                <h4 class="stageTextSub bigWord">Missing</h4>
+                            <section id="building3S5Stats">
+                                <h4 class="darkorchidText bigWord">Galaxies</h4>
                                 <div>
                                     <p>This reset:</p>
-                                    <span id="building6StatTotal" class="whiteText">0</span>
+                                    <span id="building3S5StatReset" class="whiteText">0</span>
                                 </div>
                                 <div>
                                     <p>Total:</p>
-                                    <span id="building6StatTrueTotal" class="whiteText">0</span>
+                                    <span id="building3S5StatTotal" class="whiteText">0</span>
+                                </div>
+                            </section>
+                            <section id="building0S6Stats">
+                                <h4 class="grayText bigWord">Dark matter</h4>
+                                <div>
+                                    <p>This reset:</p>
+                                    <span id="building0S6StatReset" class="whiteText">0</span>
+                                </div>
+                                <div>
+                                    <p>Total:</p>
+                                    <span id="building0S6StatTotal" class="whiteText">0</span>
+                                </div>
+                            </section>
+                        </article>
+                        <article id="strangeAllStats" class="statsWindows" aria-label="Strange Structures">
+                            <section>
+                                <h4 class="greenText bigWord">Quarks</h4>
+                                <div id="strange0StatVacuum">
+                                    <p>This Vacuum:</p>
+                                    <span class="whiteText">0</span>
+                                </div>
+                                <div>
+                                    <p>Total:</p>
+                                    <span id="strange0StatTotal" class="whiteText">0</span>
+                                </div>
+                            </section>
+                            <section id="strange1Stats">
+                                <h4 class="greenText bigWord">Strangelets</h4>
+                                <div id="strange1StatVacuum">
+                                    <p>This Vacuum:</p>
+                                    <span class="whiteText">0</span>
+                                </div>
+                                <div>
+                                    <p>Total:</p>
+                                    <span id="strange1StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
                         </article>
@@ -1346,22 +1377,6 @@
                                 <div>
                                     <p>Total:</p>
                                     <span id="verse1StatTotal" class="whiteText">0</span>
-                                </div>
-                            </section>
-                        </article>
-                        <article id="strangeAllStats" class="statsWindows" aria-label="Strange Structures">
-                            <section>
-                                <h4 class="greenText bigWord">Quarks</h4>
-                                <div>
-                                    <p>Total:</p>
-                                    <span id="strange0StatTotal" class="whiteText">0</span>
-                                </div>
-                            </section>
-                            <section id="strange1Stats">
-                                <h4 class="greenText bigWord">Strangelets</h4>
-                                <div>
-                                    <p>Total:</p>
-                                    <span id="strange1StatTotal" class="whiteText">0</span>
                                 </div>
                             </section>
                         </article>
@@ -1389,11 +1404,10 @@
                             </section>
                         </article>
                         <div class="stats stage1Only">
-                            <p id="dischargeStat" class="orangeText">Discharge goals: <span class="whiteText">0</span><span id="dischargeStatTrue" class="cyanText">[0]</span></p>
-                            <p id="dischargeScaleStat" class="orangeText">Discharge goal requirement scaling: <span class="whiteText">0</span></p>
-                            <article id="energyGainStats">
-                                <h3 class="orangeText">Energy gained from creating Structures:</h3>
-                                <div>
+                            <p id="dischargeStat" class="orangeText">Discharge goals: <span class="whiteText">0</span><span id="dischargeStatTrue" class="cyanText"> [0]</span> | Discharge goal requirement scaling: <span id="dischargeScaleStat" class="whiteText">0</span></p>
+                            <div id="energyGainStats" class="energyGainGrid">
+                                <p class="orangeText">Effective Energy: <span id="effectiveEnergyStat" class="whiteText">0</span></p>
+                                <article aria-label="Energy gained from creating Structures">
                                     <section class="cyanText stage1borderImage" aria-label="Microworld Stage">
                                         <p id="energyGainStage1Build1"><span>Preons:</span> <span id="energyGainStage1Build1Cur" class="greenText">0</span> <span>(<span id="energyGainStage1Build1Per" class="greenText">0</span> per)</span></p>
                                         <p id="energyGainStage1Build2"><span>Quarks:</span> <span id="energyGainStage1Build2Cur" class="greenText">0</span> <span>(<span id="energyGainStage1Build2Per" class="greenText">0</span> per)</span></p>
@@ -1433,9 +1447,8 @@
                                         <p id="energyGainStage5Build3"><span>Galaxies:</span> <span id="energyGainStage5Build3Cur" class="greenText">0</span> <span>(<span id="energyGainStage5Build3Per" class="greenText">0</span> per)</span></p>
                                         <p><span>Total:</span> <span id="energyGainStage5Total" class="greenText">0</span></p>
                                     </section>
-                                </div>
-                            </article>
-                            <p id="effectiveEnergyStat" class="orangeText">Effective Energy: <span class="whiteText">0</span></p>
+                                </article>
+                            </div>
                         </div>
                         <div class="stats stage2Only">
                             <article id="vaporizationBoost">
@@ -1445,9 +1458,10 @@
                                 <p id="stormStat" class="orangeText">Storm Clouds: <span class="greenText">1</span></p>
                                 <h4 class="darkorchidText">Total: <span id="cloudEffectTotal" class="greenText">1</span></h4>
                             </article>
+                            <p id="dropsThisStage" class="blueText">Drops this Stage: <span class="whiteText">0</span></p>
                         </div>
                         <div class="stats stage3Only">
-                            <p class="grayText">Current Rank: <span id="currentRank" class="darkorchidText">0</span><span id="currentRankTrue" class="orchidText">[0]</span></p>
+                            <p class="grayText">Current Rank: <span id="currentRank" class="whiteText">0</span><span id="currentRankTrue" class="darkorchidText"> [0]</span><span id="rankScaleStat"> | Above Protogalaxy requirement scaling: <span class="whiteText">0</span></span></p>
                             <div class="imageList">
                                 <img src="Used_art/Ocean%20world.png" alt="Ocean world" id="rankStat0" class="hasTitle" data-title="Ocean world" loading="lazy" draggable="false">
                                 <img src="Used_art/Dust.png" alt="Cosmic dust" id="rankStat1" class="hasTitle" data-title="Cosmic dust" loading="lazy" draggable="false">
@@ -1459,16 +1473,20 @@
                                 <img src="Used_art/Protogalaxy.png" alt="Protogalaxy" id="rankStat7" class="hasTitle" data-title="Protogalaxy" loading="lazy" draggable="false">
                             </div>
                         </div>
-                        <article id="collapseBoost" class="stage4Only">
-                            <h3 class="orangeText">Boost after Collapse</h3>
-                            <p id="solarMassStat" class="cyanText">Solar mass: <span class="greenText">1</span></p>
-                            <p id="star1Stat" class="redText">Red giants: <span class="greenText">1</span></p>
-                            <p id="star2Stat" class="darkvioletText">Neutron stars: <span class="greenText">1</span></p>
-                            <p id="star3Stat" class="grayText">Black holes: <span class="greenText">1</span></p>
-                            <p id="gammaRayStat" class="darkvioletText">Gamma-ray burst: <span class="greenText">1</span></p>
-                            <p id="quasarStat" class="redText">Quasar: <span class="greenText">1</span> ^2</p>
-                            <h4 class="orchidText">Total: <span id="starTotal" class="greenText">1</span></h4>
-                        </article>
+                        <div class="stats stage4Only">
+                            <article id="collapseBoost">
+                                <h3 class="orangeText">Boost after Collapse</h3>
+                                <p id="solarMassStat" class="cyanText">Solar mass: <span class="greenText">1</span></p>
+                                <p id="star1Stat" class="redText">Red giants: <span class="greenText">1</span></p>
+                                <p id="star2Stat" class="darkvioletText">Neutron stars: <span class="greenText">1</span></p>
+                                <p id="star3Stat" class="grayText">Black holes: <span class="greenText">1</span></p>
+                                <p id="gammaRayStat" class="darkvioletText">Gamma-ray burst: <span class="greenText">1</span></p>
+                                <p id="quasarStat" class="redText">Quasar: <span class="greenText">1</span> ^2</p>
+                                <h4 class="orchidText">Total: <span id="starTotal" class="greenText">1</span></h4>
+                            </article>
+                            <p id="stardustThisStage" class="orangeText">Stardust this Stage: <span class="whiteText">0</span></p>
+                            <p class="redText">Self-made Stars: <span id="trueStarsStat" class="whiteText">0</span></p>
+                        </div>
                         <div class="stats stage5Only">
                             <article id="mergeBoost">
                                 <h3 class="cyanText">Boost after Merge</h3>
@@ -1477,8 +1495,7 @@
                                 <p id="merge2Stat" class="grayText">Clusters: <span class="greenText">1</span></p>
                                 <h4 class="darkvioletText">Total: <span id="mergeTotal" class="greenText">1</span> ^2</h4>
                             </article>
-                            <p id="mergeResets" class="darkvioletText">Merge resets: <span>0</span> | <span class="greenText">1</span> Max</p>
-                            <p id="galaxyBase" class="grayText">Boost per Galaxy: <span class="orangeText">0</span></p>
+                            <p id="galaxyBase" class="grayText">Boost per Galaxy: <span class="whiteText">0</span></p>
                         </div>
                         <div class="stats stage6Only">
                             <article id="nucleationBoost">
@@ -1487,12 +1504,13 @@
                                 <p id="quintessenceStat" class="grayText">Quintessence: <span class="greenText">1</span></p>
                                 <h4 class="orangeText">Total: <span id="nucleationTotal" class="greenText">1</span></h4>
                             </article>
-                            <p id="effectiveDarkEnergyStat" class="grayText">Effective <span class="aprilLight">Dark</span> energy: <span class="orangeText">0</span></p>
-                            <article id="energyGainStage6" class="darkvioletText stage6borderImage" aria-label="Dark energy gain">
-                                <p><span>Planets:</span> <span id="energyGainStage6Build1Cur" class="greenText">0</span> <span>(<span id="energyGainStage6Build1Per" class="greenText">0</span> per)</span></p>
-                            </article>
+                            <div id="darkEnergyGainStats" class="energyGainGrid">
+                                <p class="grayText">Effective <span class="aprilLight">Dark</span> energy: <span id="effectiveDarkEnergyStat" class="whiteText">0</span></p>
+                                <section class="darkvioletText stage6borderImage" aria-label="Dark energy gained from creating Structures">
+                                    <p><span>Planets:</span> <span id="energyGainStage6Build1Cur" class="greenText">0</span> <span>(<span id="energyGainStage6Build1Per" class="greenText">0</span> per)</span></p>
+                                </section>
+                            </div>
                         </div>
-                        <p id="trueStarsStat" class="redText">Self-made Stars: <span class="orangeText">0</span></p>
                     </section>
                 </section>
                 <section id="settingsSubtabHistory" class="insideTab" style="display: none;" aria-label="Current tab">

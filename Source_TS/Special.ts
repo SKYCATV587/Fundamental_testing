@@ -44,7 +44,7 @@ export const globalSave: globalSaveType = {
     } as globalSaveType['numbers'],
     resources: ['energy', 'drops', 'accretion_mass', 'stardust'],
     resourcesXY: ['', ''],
-    toggles: [false, false, false, false, false, false, true, false, false, false, false, false],
+    toggles: [false, false, false, false, false, false, true, false, false, false, false, false, false],
     format: ['.', ''],
     theme: null,
     slot: 0,
@@ -323,52 +323,52 @@ export const specialHTML: specialHTMLType = { //Images here are from true vacuum
     globalResources: {
         molecules: {
             info: ['Molecule.png', 'stage1borderImage cyanText', 'Molecules'],
-            unlock: () => !player.inflation.vacuum && global.stageInfo.activeAll.includes(1) && player.buildings[1][2].trueTotal.moreOrEqual(2),
+            unlock: () => !player.inflation.vacuum && global.stageInfo.activeVisual.includes(1),
             resource: () => format(player.buildings[1][3].current, { padding: true })
         },
         energy: {
             info: ['Energy.png', 'stage4borderImage orangeText', 'Energy'],
-            unlock: () => global.stageInfo.activeAll.includes(1),
+            unlock: () => global.stageInfo.activeVisual.includes(1),
             resource: () => format(player.discharge.energy, { padding: 'exponent' })
         },
         drops: {
             info: ['Drop.png', 'stage2borderImage blueText', 'Drops'],
-            unlock: () => global.stageInfo.activeAll.includes(2),
+            unlock: () => global.stageInfo.activeVisual.includes(2),
             resource: () => format(player.buildings[2][1].current, { padding: true })
         },
         clouds: {
             info: ['Clouds.png', 'stage3borderImage grayText', 'Clouds'],
-            unlock: () => global.stageInfo.activeAll.includes(2) && player.upgrades[2][2] === 1,
+            unlock: () => global.stageInfo.activeVisual.includes(2) && (player.upgrades[2][2] === 1 || (globalSave.toggles[12] && player.progress.main >= 17)),
             resource: () => format(player.vaporization.clouds, { padding: true })
         },
         accretion_mass: {
             info: ['Mass.png', 'stage3borderImage grayText', 'A. Mass'],
-            unlock: () => global.stageInfo.activeAll.includes(3),
+            unlock: () => global.stageInfo.activeVisual.includes(3),
             resource: () => format(player.accretion.rank !== 0 ? player.buildings[3][0].current : global.accretionInfo.rankCost[0], { padding: true })
         },
         stardust: {
             info: ['Elements.png', 'stage4borderImage orangeText', 'Stardust'],
-            unlock: () => global.stageInfo.activeAll.includes(4),
+            unlock: () => global.stageInfo.activeVisual.includes(4),
             resource: () => format(player.buildings[4][0].current, { padding: true })
         },
         solar_mass: {
             info: ['Main_sequence%20mass.png', 'stage1borderImage cyanText', 'S. Mass'],
-            unlock: () => global.stageInfo.activeAll.includes(4),
+            unlock: () => global.stageInfo.activeVisual.includes(4),
             resource: () => format(player.collapse.mass, { padding: true })
         },
         merge_score: {
             info: ['Merge%20score.png', 'stage6borderImage darkvioletText', 'M. Score'],
-            unlock: () => global.stageInfo.activeAll.includes(5) && player.researchesExtra[5][0] >= 1 && (player.inflation.vacuum || (player.tree[0][4] >= 1 && player.tree[1][9] >= 1 && player.challenges.active !== 1)),
+            unlock: () => global.stageInfo.activeVisual.includes(5) && player.progress.main >= 19 && (player.researchesExtra[5][0] >= 1 || globalSave.toggles[12]) && (player.inflation.vacuum || (player.tree[0][4] >= 1 && player.tree[1][9] >= 1 && player.challenges.active !== 1)),
             resource: () => format(global.mergeInfo.score, { padding: 'exponent' })
         },
         dark_matter: {
             info: ['Dark%20matter.png', 'stage3borderImage grayText', 'D. Matter'],
-            unlock: () => global.stageInfo.activeAll.includes(6),
+            unlock: () => global.stageInfo.activeVisual.includes(6),
             resource: () => format(player.buildings[6][0].current, { padding: true })
         },
         dark_energy: {
             info: ['Dark%20energy.png', 'stage3borderImage grayText', 'D. Energy'],
-            unlock: () => global.stageInfo.activeAll.includes(6) && player.upgrades[6][0] === 1,
+            unlock: () => global.stageInfo.activeVisual.includes(6) && (player.upgrades[6][0] === 1 || (globalSave.toggles[12] && player.progress.main >= 23 && player.strangeness[6][3] >= 1)),
             resource: () => format(player.darkness.energy, { padding: 'exponent' })
         },
         strange_quarks: {
@@ -412,7 +412,7 @@ export const specialHTML: specialHTMLType = { //Images here are from true vacuum
                         } else { list.push(info[s].reward[i] - player.time.stage); }
                     }
                 }
-                let relevant = list[0];
+                let relevant = list.length !== 0 ? list[0] : 0;
                 for (let i = 1; i < list.length; i++) {
                     relevant = Math[list[i - 1] < 0 || list[i] < 0 ? 'max' : 'min'](list[i - 1], list[i]);
                 }
@@ -678,7 +678,7 @@ export const setTheme = (theme?: globalSaveType['theme'], firstLoad = false): vo
             properties['--button-text'] = '#bfbdff';
             properties['--main-text'] = 'var(--darkviolet-text)';
             properties['--white-text'] = '#aba8ff';
-            properties['--gray-text'] = '#95979d';
+            properties['--gray-text'] = '#949494';
             properties['--darkviolet-text'] = '#8157ff';
             properties['--red-text'] = '#ff0000';
             properties['--yellow-text'] = 'var(--green-text)';
@@ -1036,7 +1036,7 @@ export const enableLightness = (firstLoad = false) => {
     const folder = active ? 'April/' : '';
     specialHTML.researchExtraDivHTML[6][2] = `${Light} energy`;
     getQuery('#verse0 > div > p:last-of-type').dataset.title = nameS6[0];
-    getId('energyGainStage6').ariaLabel = `${Light} energy gain`;
+    getQuery('#darkEnergyGainStats > article').ariaLabel = `${Light} energy gained from creating Structures`;
     for (let i = 0; i < darknessInfo.rewardText.length; i++) {
         darknessInfo.rewardText[i] = darknessInfo.rewardText[i].replace(Dark, Light);
     }
@@ -1059,6 +1059,7 @@ export const enableLightness = (firstLoad = false) => {
     global.milestonesInfo[6].name[0] = `${Light}est flow`;
     getQuery('#milestonesStage6Main span').textContent = global.milestonesInfo[6].name[0];
     (getQuery('#nucleationToggleReset img') as HTMLImageElement).src = `Used_art/${folder}Nucleation%20toggle.png`;
+    getQuery('#building0S6Stats > h4').textContent = nameS6[0];
 
     if (firstLoad) { return; }
     stageUpdate();
@@ -1616,63 +1617,65 @@ export const MDStrangenessPage = (stageIndex: number | null) => {
 };
 
 export const checkProgress = () => {
-    for (let i = player.progress.element + 1; i < global.elementsInfo.cost.length; i++) {
+    const progress = player.progress;
+    if (player.verses[0].current > progress.universe) { progress.universe = player.verses[0].current; }
+    for (let i = progress.element + 1; i < global.elementsInfo.cost.length; i++) {
         if (player.elements[i] === 0) { break; }
-        player.progress.element = i;
+        progress.element = i;
     }
 
-    const progress = player.progress.main;
-    if (progress === 25 || global.offline.active) { return; }
+    const main = progress.main;
+    if (main === 25 || global.offline.active) { return; }
     if (global.versesInfo.types > 1 || player.verses[1].total >= 1) { return progressUp(25, 13); }
-    if (progress === 24) { return; }
+    if (main === 24) { return; }
     if (player.inflation.ends[1] >= 1) { return progressUp(24); }
-    if (progress === 23) { return; }
+    if (main === 23) { return; }
     if (player.darkness.energy >= 1000) { return progressUp(23, 12); }
-    if (progress === 22) { return; }
+    if (main === 22) { return; }
     if (player.verses[0].true[0] >= 5) { return progressUp(22, 11); }
-    if (progress === 21) { return; }
+    if (main === 21) { return; }
     if (player.cosmon[1].total > 0) { return progressUp(21); }
-    if (progress === 20) { return; }
+    if (main === 20) { return; }
     if (player.inflation.vacuum) {
         if (player.verses[0].total >= 1) { return progressUp(20, 10); }
-        if (progress === 18) { return; }
+        if (main === 18) { return; }
         if (player.merge.resets >= 1) { return progressUp(18, 8); }
-        if (progress === 17) { return; }
-        if (player.strange[0].total > 0) { return progressUp(17, 7); }
-        if (progress === 16) { return; }
+        if (main === 17) { return; }
+        if (player.strange[0].vacuum > 0) { return progressUp(17, 7); }
+        if (main === 16) { return; }
         if (player.stage.current >= 5) { return progressUp(16); }
-        if (progress === 15) { return; }
-        player.progress.element = 0;
+        if (main === 15) { return; }
+        progress.element = 0;
         progressUp(15, 6);
-    } else if (progress < 19) {
+    } else if (main < 19) {
         if (player.verses[0].total >= 1) { return progressUp(19, 9); }
-        if (progress === 14) { return; }
+        if (main === 14) { return; }
         if (player.stage.resets >= 7) { return progressUp(14); }
-        if (progress === 13) { return; }
+        if (main === 13) { return; }
         if (player.stage.resets >= 6) { return progressUp(13); }
-        if (progress === 12) { return; }
+        if (main === 12) { return; }
         if (player.stage.resets >= 5) { return progressUp(12); }
-        if (progress === 11) { return; }
-        if (player.strange[0].total > 0) { return progressUp(11); }
-        if (progress === 10) { return; }
+        if (main === 11) { return; }
+        if (player.strange[0].vacuum > 0) { return progressUp(11); }
+        if (main === 10) { return; }
         if (player.stage.active >= 5) { return progressUp(10, 5); }
-        if (progress === 9) { return; }
+        if (main === 9) { return; }
         if (player.stage.current >= 5) { return progressUp(9); }
-        if (progress === 8) { return; }
+        if (main === 8) { return; }
         if (player.collapse.stars[1] >= 1) { return progressUp(8, 4); }
-        if (progress === 7) { return; }
+        if (main === 7) { return; }
         if (player.stage.current >= 4) { return progressUp(7); }
-        if (progress === 6) { return; }
+        if (main === 6) { return; }
         if (player.buildings[3][0].current.moreOrEqual(5e29)) { return progressUp(6, 3); }
-        if (progress === 5) { return; }
+        if (main === 5) { return; }
         if (player.stage.current >= 3) { return progressUp(5); }
-        if (progress === 4) { return; }
+        if (main === 4) { return; }
         if (assignResetInformation.newClouds() + player.vaporization.clouds > 1e4) { return progressUp(4, 2); }
-        if (progress === 3) { return; }
+        if (main === 3) { return; }
         if (player.stage.current >= 2) { return progressUp(3); }
-        if (progress === 2) { return; }
+        if (main === 2) { return; }
         if (player.upgrades[1][9] === 1) { return progressUp(2, 1); }
-        if (progress === 1) { return; }
+        if (main === 1) { return; }
         if (player.buildings[1][1].true >= 12) { progressUp(1); }
     }
 };
@@ -1686,7 +1689,7 @@ const progressUp = (newValue: number, event = null as null | number) => {
     }
     visualProgressUnlocks();
     if (global.tabs.current === 'stage') {
-        if (old < 15 && newValue >= 15) { switchTab(); }
+        if (old < 17 && newValue >= 17) { switchTab(); }
     } else if (global.tabs.current === 'strangeness') {
         if (old < 20 && newValue >= 20) { switchTab(); }
     } else if (global.tabs.current === 'settings') {
@@ -1911,7 +1914,7 @@ export const openHotkeys = () => {
         <div>
             <label id="createAllHotkey"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Upgrades</span></label>
             <label id="strangenessHotkey" class="greenText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Strangeness</span></label>
-            <label id="loadoutIHotkey" class="greenText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Loadout</span></label>
+            <label id="loadoutIHotkey" class="darkvioletText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Loadout</span></label>
             <label id="dischargeHotkey" class="orangeText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Discharge</span></label>
             <label id="vaporizationHotkey" class="blueText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Vaporization</span></label>
             <label id="rankHotkey" class="darkorchidText"><button type="button" class="selectBtn"></button> ‒ <span class="whiteText">Rank</span></label>
