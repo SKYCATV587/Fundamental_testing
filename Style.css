@@ -371,6 +371,12 @@ button > * { pointer-events: none; }
 
 .hollowButton { background-color: var(--background-color); }
 
+input:read-only,
+.notUnlocked {
+    color: var(--gray-text) !important;
+    border-color: #616161 !important;
+}
+
 button:hover, #load:hover { background-color: var(--button-hover); }
 .toggleNormal:hover, .toggleConfirm:hover, .toggleHover:hover, .toggleMax:hover, .toggleAuto:hover,
 .specialToggle:hover, input[type = "image"]:hover, .hollowButton:hover { background-color: var(--hollow-hover); }
@@ -677,7 +683,7 @@ input:-webkit-autofill { /* Chrome related pain */
 }
 
 #challengeMultiline p { white-space: pre-line; }
-#challengeMultiline > article, #vacuumInfo { margin-top: 1.2em; }
+#challengeMultiline > article { margin-top: 1.2em; }
 
 #challengeMultiline div {
     display: flex;
@@ -1428,7 +1434,8 @@ li .hollowButton {
     flex-wrap: wrap;
     text-align: center;
     justify-content: center;
-    gap: 0.5em 1em;
+    gap: 0.9em 1em;
+    margin: 0.2em 0;
 }
 
 .statsWindows > section {
@@ -1436,7 +1443,6 @@ li .hollowButton {
     background-color: var(--window-color);
     border: 2px solid var(--window-border);
     border-radius: 0.5em;
-    margin-top: 0.4em;
     padding: 0.4em 0.6em 0.5em;
 }
 
@@ -1446,28 +1452,31 @@ li .hollowButton {
 #verseStats > section,
 #inflatonStats > section { border-color: #6500e0; }
 
-#energyGainStats > div {
+.energyGainGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 0.2em;
+}
+
+.energyGainGrid > article {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    text-align: start;
-    margin: 0.2em 0;
 }
 
-#energyGainStage6,
-#energyGainStats section {
+.energyGainGrid section {
     display: grid;
     grid-template-columns: max-content 4.4em max-content;
     grid-auto-rows: max-content;
     border-left: 2px solid;
     column-gap: 0.2em;
     padding: 0 0.4em;
+    text-align: start;
 }
 
-#energyGainStage6 p,
-#energyGainStats section > p { display: contents; }
-#energyGainStage6 p > span:nth-of-type(2),
-#energyGainStats p > span:nth-of-type(2) { text-align: center; }
+.energyGainGrid section > p { display: contents; }
+.energyGainGrid section > p > span:nth-of-type(2) { text-align: center; }
 
 .imageList {
     display: flex;
