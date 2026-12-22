@@ -892,7 +892,7 @@ export const assignBuildingsProduction = {
             if (player.upgrades[5][1] === 1) { multiplier2 *= calculateEffects.S5Upgrade1(); }
             if (player.upgrades[5][5] === 1) { multiplier2 *= 1000 * moreStars; }
             if (vacuum && player.upgrades[3][13] === 1) { multiplier2 *= calculateEffects.S3Upgrade13(); }
-            global.buildingsInfo.producing[5][2].setValue(multiplier2).allMultiply(player.buildings[5][2].current, production, calculateEffects.S5Research2_3(player.researches[5][2]) ** player.buildings[5][2].true).max(min);
+            global.buildingsInfo.producing[5][2].setValue(multiplier2).allMultiply(player.buildings[5][2].current, production, calculateEffects.S5Research2_3(player.researches[5][3]) ** player.buildings[5][2].true).max(min);
         } else { global.buildingsInfo.producing[5][2].setValue(1); }
 
         let multiplier1 = 6 * (2 ** player.researches[5][0]) * globalMult;
@@ -904,7 +904,7 @@ export const assignBuildingsProduction = {
                 multiplier1 *= effectsCache.S2Upgrade4;
             } else if (player.researchesExtra[2][4] === 2) { multiplier1 *= effectsCache.S2Upgrade4 ** 0.5; }
         }
-        global.buildingsInfo.producing[5][1].setValue(multiplier1).allMultiply(player.buildings[5][1].current, production, calculateEffects.S5Research2_3(player.researches[5][3]) ** player.buildings[5][1].true);
+        global.buildingsInfo.producing[5][1].setValue(multiplier1).allMultiply(player.buildings[5][1].current, production, calculateEffects.S5Research2_3(player.researches[5][2]) ** player.buildings[5][1].true);
     },
     stage6Cache: () => {
         global.inflationInfo.fluidEffect = calculateEffects.darkFluid();
@@ -2228,8 +2228,6 @@ export const assignMaxLevel = (research: number, stageIndex: number, type: 'rese
                 max = !player.inflation.vacuum && (player.milestones[5][0] >= 8 || player.verses[0].current >= 8) ? 2 : 1;
             } else if (research === 7) {
                 max = player.inflation.vacuum && player.challenges.void[5] >= 2 ? 2 : 1;
-            } else if (research === 8) {
-                max = player.inflation.vacuum && player.challenges.void[5] >= 2 ? 2 : 1;
             } else if (research === 9) {
                 max = player.inflation.vacuum && player.challenges.void[5] >= 3 ? 2 : 1;
             } else if (research === 10) {
@@ -3470,7 +3468,6 @@ const awardVoidReward = (index: number): void => {
                 assignMaxLevel(9, 3, 'strangeness', true);
                 assignMaxLevel(7, 4, 'strangeness', true);
                 assignMaxLevel(7, 5, 'strangeness', true);
-                assignMaxLevel(8, 5, 'strangeness', true);
             } else if (progress === 3) {
                 assignMaxLevel(4, 5, 'strangeness', true);
                 assignMaxLevel(9, 5, 'strangeness', true);

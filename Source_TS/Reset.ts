@@ -60,7 +60,7 @@ export const reset = (type: 'discharge' | 'vaporization' | 'rank' | 'collapse' |
             if (!allowedToBeReset(i, s, 'structures')) {
                 if (!player.inflation.vacuum) { continue; }
                 const selfmade = buildings[i].true;
-                if (s === 1) { buildings[i].current.setValue(selfmade); } //Preons only at the moment
+                if (s === 1 /*&& i === 1*/) { buildings[i].current.setValue(selfmade); } //Preons only at the moment
                 const energy = energyType[s][i] * selfmade;
                 dischargeInfo.energyTrue += energy;
                 energyStage[s] += energy;

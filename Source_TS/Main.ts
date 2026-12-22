@@ -512,6 +512,7 @@ const showAndFix = (element: HTMLElement) => {
 };
 export const showHoverTitle = (event: MouseEvent) => {
     const element = event.currentTarget as HTMLElement;
+    if (!element.classList.contains('hasTitle')) { return; }
     const window = getId('hoverWindow');
     specialHTML.hoverText = () => { window.textContent = element.dataset.title as string; };
     specialHTML.hoverText();
@@ -683,9 +684,7 @@ const loadoutsCurrent = () => {
                 buildings[s][i].reset = new Overlimit(start);
                 if ((s === 2 && i === 1) || s === 4) { buildings[s][i].stage = new Overlimit(start); } //s === 4 && i === 0
             }
-            if (hasReset || (s === 5 && i === 3)) {
-                buildings[s][i].total = [new Overlimit(start), new Overlimit(i === 0 && s < 5 ? vacuumStart.false.build0Start[s] : 0)];
-            }
+            if (hasReset || (s === 5 && i === 3)) { buildings[s][i].total = [new Overlimit(start), new Overlimit(i === 0 && s < 5 ? vacuumStart.false.build0Start[s] : 0)]; }
             buildingsInfo.producing[s as 0][i] = new Overlimit(0);
         }
         buildingsInfo.increaseStart[s] = cloneArray(buildingsInfo.increase[s]);
@@ -1819,7 +1818,7 @@ try { //Start everything
             let repeat = 1;
             if (index !== -1) {
                 const string = first[i].slice(index + 1);
-                repeat = string === 'M' ? 99 : Math.min(Math.trunc(Number(string)), 255);
+                repeat = string === 'm' ? 99 : Math.min(Math.trunc(Number(string)), 255);
                 if (isNaN(repeat)) { repeat = 1; }
                 if (repeat < 1) { continue; }
                 first[i] = first[i].slice(0, index);
@@ -2157,7 +2156,10 @@ try { //Start everything
                 if (!(pointer[last] instanceof Overlimit)) { return Notify("Selected property isn't primitive"); }
                 pointer[last].setValue(parsed);
             } else { pointer[last] = parsed; }
-            if (check[2] !== 'false') { updatePlayer(player, false); }
+            if (check[2] !== 'false') {
+                updatePlayer(player, false);
+                stageUpdate();
+            }
         } else if (lower === 'dev console') {
             console.log(deepClone(player), deepClone(globalSave), deepClone(global), deepClone(effectsCache));
         } else if (lower.includes('dev reset')) {

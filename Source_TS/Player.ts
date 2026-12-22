@@ -1369,7 +1369,7 @@ export const global: globalType = {
             () => `Increase basic resources gain by ${format(1.4)} and Tachyons gain by ${format(1.2)}.\n(Basic resources includes Molecules, Drops, Mass, Stardust and ${global.buildingsInfo.name[6][0]})`,
             () => "Increase max level for 'More global speed', 'More Strange quarks' and 'More Strangelets' by +4.",
             () => "Increase max level for 'Overboost', 'Strange gain' and 'Better rewards' by +1.",
-            () => `Gain extra ${format(2 + player.tree[2][3])} extra Inflatons per level.\n(Total Inflatons gained: ${format((3 + player.tree[2][3]) * player.tree[2][3] / 2)} ⟶ ${format((4 + player.tree[2][3]) * (player.tree[2][3] + 1) / 2)})`,
+            () => `Gain extra ${format(2 + player.tree[2][3])} extra Inflatons for the next level.\n(Total Inflatons gained: ${format((3 + player.tree[2][3]) * player.tree[2][3] / 2)} ⟶ ${format((4 + player.tree[2][3]) * (player.tree[2][3] + 1) / 2)})`,
             () => 'Convert 1 unsafe Merge reset into safe.\nIf there is no unsafe resets to convert, before this Inflation, then adds one.'
         ],
         cost: [],
@@ -1385,7 +1385,7 @@ export const global: globalType = {
                 'Higher levels'
             ],
             needText: [
-                () => `Produce at least ${format(global.milestonesInfo[1].need[0])} ${player.inflation.vacuum ? 'Preons' : 'Quarks'} this reset.`,
+                () => `${player.inflation.vacuum ? 'Have' : 'Produce'} at least ${format(global.milestonesInfo[1].need[0])} ${player.inflation.vacuum ? 'Preons on hands' : 'Quarks this reset'}.`,
                 () => `Have current Energy reach ${format(global.milestonesInfo[1].need[1])}.`,
                 () => `Reach ${format(global.milestonesInfo[1].need[2])} Discharge goals.`
             ],
@@ -1395,7 +1395,7 @@ export const global: globalType = {
                 () => '.'
             ],
             progress: [
-                () => player.buildings[1][player.inflation.vacuum ? 1 : 0].reset,
+                () => player.inflation.vacuum ? player.buildings[1][1].current : player.buildings[1][0].reset,
                 () => player.discharge.energy,
                 () => player.discharge.current
             ],
@@ -1643,7 +1643,7 @@ export const global: globalType = {
         effectText: () => {
             return `<p class="darkvioletText">‒ Having ${format(1000)} ${global.april.dark} energy in true Vacuum will replace Big Crunch with Big Rip\n‒ Current Big Rip reward is at ${format(calculateEffects.cosmonGain(true))} Cosmons</p>
             <p class="orchidText">‒ ${global.challengesInfo[2].name} is not immune to Stage resets\n‒ Requires special automatizations (Needs to be enabled in Settings)\n‒ In true Vacuum boosts Universes by ${format(global.mergeInfo.score / 1000 + 1, { padding: true })} (Merge score / ${format(1000)} + 1)\n‒ In false Vacuum makes Abyss immune to non-Abyss Stage resets\n‒ Inside Void cost for everything is increased by 10 and weaken some Upgrades</p>
-            <p class="cyanText">‒ Time limit is always active (WIP)\n‒ Time limit is based on Universe age (WIP)\nMore nerfs will be shown after running out of time (WIP)</p>`;
+            <p class="cyanText">‒ Time limit is always active (WIP)\n‒ Time limit is based on in-game time Universe age (WIP)\nMore nerfs will be shown after running out of time (WIP)</p>`;
         },
         rewardText: [
             'Darkness Tier 2 (WIP)', //0
@@ -2042,8 +2042,8 @@ export const updatePlayer = (load: playerType, decode = true): string => {
                     if (start !== undefined) {
                         if (playerStart.buildings[s][i].reset !== undefined) { buildings[i].reset = (typeof buildings[i].total === 'number' ? buildings[i].total : 0) as unknown as Overlimit; }
                         const stage = (buildings[i]['trueTotal' as keyof unknown] ?? 0) as unknown as Overlimit;
-                        buildings[i].total = [load.inflation.vacuum ? stage : start[0], load.inflation.vacuum ? start[1] : stage];
                         if (playerStart.buildings[s][i].stage !== undefined) { buildings[i].stage = stage; }
+                        buildings[i].total = [load.inflation.vacuum ? stage : start[0], load.inflation.vacuum ? start[1] : stage];
                     } else { delete buildings[i]['total' as keyof unknown]; }
                     if (i !== 0) { buildings[i].created = buildings[i].true !== 0; }
                     delete buildings[i]['trueTotal' as keyof unknown];
@@ -2062,8 +2062,8 @@ export const updatePlayer = (load: playerType, decode = true): string => {
                         if (playerStart.buildings[s][i].total !== undefined) {
                             if (playerStart.buildings[s][i].reset !== undefined) { buildings[i].reset = typeof buildings[i].total === 'number' ? buildings[i].total : 0; }
                             const stage = buildings[i]['trueTotal' as keyof unknown] ?? 0;
-                            load.buildings[s][i].total[index] = new Overlimit(stage).max(load.buildings[s][i].total[index]);
                             if (playerStart.buildings[s][i].stage !== undefined) { buildings[i].stage = stage; }
+                            load.buildings[s][i].total[index] = new Overlimit(stage).max(load.buildings[s][i].total[index]);
                         } else { delete buildings[i]['total' as keyof unknown]; }
                         if (i !== 0) { buildings[i].created = buildings[i].true !== 0; }
                     }
@@ -2187,9 +2187,8 @@ export const updatePlayer = (load: playerType, decode = true): string => {
             building.current = new Overlimit(building.current);
             if (building.total !== undefined) {
                 if (building.reset !== undefined) { building.reset = new Overlimit(building.reset); }
-                building.total[0] = new Overlimit(building.total[0]);
-                building.total[1] = new Overlimit(building.total[1]);
                 if (building.stage !== undefined) { building.stage = new Overlimit(building.stage); }
+                building.total = [new Overlimit(building.total[0]), new Overlimit(building.total[1])];
             }
         }
     }

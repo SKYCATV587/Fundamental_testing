@@ -1036,7 +1036,7 @@ export const enableLightness = (firstLoad = false) => {
     const folder = active ? 'April/' : '';
     specialHTML.researchExtraDivHTML[6][2] = `${Light} energy`;
     getQuery('#verse0 > div > p:last-of-type').dataset.title = nameS6[0];
-    getQuery('#darkEnergyGainStats > article').ariaLabel = `${Light} energy gained from creating Structures`;
+    getQuery('#darkEnergyGainStats > section').ariaLabel = `${Light} energy gained from creating Structures`;
     for (let i = 0; i < darknessInfo.rewardText.length; i++) {
         darknessInfo.rewardText[i] = darknessInfo.rewardText[i].replace(Dark, Light);
     }

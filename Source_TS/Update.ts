@@ -165,7 +165,9 @@ export const numbersUpdate = (ignoreOffline = false) => {
                         lockText = 'Unlocked with Upgrade';
                     }
                 } else if (active === 4) {
-                    if (player.researchesExtra[5][0] < 1 && player.collapse.mass < global.collapseInfo.unlockB[i]) {
+                    if (i === 5 ? player.elements[26] < 1 : player.researchesExtra[4][0] < i - 1) {
+                        lockText = `Unlocked with ${i === 5 ? 'Element' : 'Research'}`;
+                    } else if (player.researchesExtra[5][0] < 1 && player.collapse.mass < global.collapseInfo.unlockB[i]) {
                         lockText = `Unlocked at ${format(global.collapseInfo.unlockB[i])} Mass`;
                     }
                 } else if (active === 5) {
@@ -412,8 +414,8 @@ export const numbersUpdate = (ignoreOffline = false) => {
                     getQuery('#mergeResets > span:nth-of-type(2)').textContent = format(calculateEffects.mergeMaxResets(true), { padding: 'exponent' });
                     getQuery('#mergeResetsSafe > span').textContent = format(maxSafe, { padding: 'exponent' });
                 }
-                getQuery('#universeTime > span').textContent = format(player.inflation.age, { type: 'time' });
-                getQuery('#universeTimeReal > span').textContent = format(player.time.universe, { type: 'time' });
+                getQuery('#universeTime > span').textContent = format(player.time.universe, { type: 'time' });
+                getId('universeTime').dataset.title = `In-game time: ${format(player.inflation.age, { type: 'time' })}`;
             }
 
             const cosmonGain = calculateEffects.cosmonGain();
@@ -428,8 +430,8 @@ export const numbersUpdate = (ignoreOffline = false) => {
                 getId('stageReward').textContent = format(global.strangeInfo.strange0Gain, { padding: true });
                 if (challenge !== null && global.challengesInfo[challenge].resetType === 'stage' && global.challengesInfo[challenge].time < player.time.stage) { getId('reset1Button').textContent = 'Out of Challenge time'; }
             }
-            getQuery('#stageTime > span').textContent = format(player.stage.time, { type: 'time' });
-            getQuery('#stageTimeReal > span').textContent = format(player.time.stage, { type: 'time' });
+            getQuery('#stageTime > span').textContent = format(player.time.stage, { type: 'time' });
+            getId('stageTime').dataset.title = `In-game time: ${format(player.stage.time, { type: 'time' })}`;
             getQuery('#globalSpeed > span').textContent = format(speed, { padding: true });
         } else if (subtab === 'Advanced') {
             getChallengeDescription();
@@ -561,8 +563,8 @@ export const numbersUpdate = (ignoreOffline = false) => {
             getId('endResetsType3').textContent = format(player.inflation.ends[2], { padding: 'exponent' });
             getQuery('#universesExtraStats > span').textContent = format(player.verses[0].highest, { padding: 'exponent' });
             getQuery('#trueUniversesLow > span:not(.aprilLightness)').textContent = player.inflation.ends[1] >= 1 ? format(player.verses[0].lowest[0]) : 'Infinity';
-            getId('vacuumTime').textContent = format(player.inflation.time, { type: 'time' });
-            getQuery('#vacuumTimeReal > span').textContent = format(player.time.vacuum, { type: 'time' });
+            getQuery('#vacuumTime > span').textContent = format(player.time.vacuum, { type: 'time' });
+            getId('vacuumTime').dataset.title = `In-game time: ${format(player.inflation.time, { type: 'time' })}`;
 
             const exportReward = player.time.export;
             const claimPer = player.inflation.ends[0] >= 1 ? 1 : 2.5;
@@ -1557,14 +1559,14 @@ export const visualProgressUnlocks = () => {
     getId('stageRewardOld').style.display = highest < 10 ? '' : 'none';
     getId('stageRewardNew').style.display = highest >= 10 ? '' : 'none';
     getId('verse0True').style.display = highest >= 21 ? '' : 'none';
-    getId('stageTimeReal').style.display = highest >= 19 ? '' : 'none';
-    getId('universeTimeReal').style.display = highest >= 19 ? '' : 'none';
+    getId('stageTime').classList[highest >= 19 ? 'add' : 'remove']('hasTitle');
+    getId('universeTime').classList[highest >= 19 ? 'add' : 'remove']('hasTitle');
     getId('globalSpeed').style.display = highest >= 19 ? '' : 'none';
     getId('challenge2').style.display = highest >= 22 ? '' : 'none';
     (getId('voidRewardsHead') as HTMLButtonElement).disabled = highest < 20;
     getId('vacuumResets').style.display = highest >= 15 ? '' : 'none';
     getId('vacuumState').style.display = highest >= 15 ? '' : 'none';
-    getId('vacuumTimeReal').style.display = highest >= 19 ? '' : 'none';
+    getId('vacuumTime').classList[highest >= 19 ? 'add' : 'remove']('hasTitle');
     getId('researchAuto3').style.display = highest >= 19 ? '' : 'none';
     getId('toggleHover0').style.display = highest >= 3 ? '' : 'none';
     getId('toggleMax0').style.display = highest >= 7 ? '' : 'none';
@@ -2033,6 +2035,8 @@ export const getChallengeRewards = () => {
                     (i === 2 && player.accretion.rank > 1 && (player.challenges.supervoid[3] < 2 || player.strangeness[3][4] < 2)) ||
                     (i === 3 && player.strangeness[4][4] < 3 && (player.collapse.mass !== 0.01235 || global.mergeInfo.galaxies !== 0)))) {
                     failText = 'Failed';
+                } else if (((stage === 4 && i === 4) || stage === 5) && player.strangeness[5][3] < 1) {
+                    failText = 'Missing Strangeness';
                 }
             }
 
