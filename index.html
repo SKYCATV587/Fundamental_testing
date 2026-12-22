@@ -273,14 +273,14 @@
                                 <p id="mergeScore2" class="grayText"><span>Clusters:</span> <span id="mergeScore2Cur" class="greenText">0</span> <span>(<span class="greenText">4</span> per)</span></p>
                                 <p class="darkvioletText"><span>Score total:</span> <span id="mergeScoreTotal" class="greenText">0</span> <span class="hasTitle" data-title="Merge score if to use up remaining resets while resetting with same amount of Galaxies every time">(<span id="mergeScoreAfter" class="greenText">0</span> post)</span></p>
                             </article>
-                            <p id="universeTime" class="grayText">Universe age: <span class="orangeText">0 seconds</span><span id="universeTimeReal"> (Real: <span class="orangeText">0 seconds</span>)</span></p>
+                            <p id="universeTime" class="grayText hasTitle" data-title="">Universe age: <span class="orangeText">0 seconds</span></p>
                         </div>
                     </section>
                     <article id="timeInfo" aria-label="Time information">
                         <p id="currentChallenge" class="redText">Currently inside the <span>Missing</span></p>
                         <p id="gamePaused" class="redText" style="display: none;">Game is paused, unpause it by pausing again</p>
                         <p id="exportMaxed" class="redText">Time for a reward from exporting save file is at max value</p>
-                        <p id="stageTime" class="blueText">Stage time: <span class="cyanText">1 seconds</span><span id="stageTimeReal"> (Real: <span class="cyanText">0 seconds</span>)</span></p>
+                        <p id="stageTime" class="blueText hasTitle" data-title="">Stage time: <span class="cyanText">1 seconds</span></p>
                         <p id="globalSpeed" class="blueText">Global speed multiplier: <span class="cyanText">1</span></p>
                     </article>
                     <p id="SRMessage1" class="reader">It is recommended to enable support for Screen reader in Settings tab or by adding "&amp;SR" into URL. Default hotkeys to navigate tabs are Arrows</p>
@@ -1125,7 +1125,7 @@
                                     <button type="button" id="toggleConfirm7" class="toggleConfirm">Safe</button>
                                     <button type="button" id="toggleAuto10Info" class="hollowButton stage4borderButton" aria-label="Settings" aria-haspopup="menu" aria-controls="toggleAuto10Menu">!</button>
                                     <div id="toggleAuto10Menu" class="popUpMenu" style="display: none;" role="menu" aria-label="Settings menu">
-                                        <label>Nucleate if boost is at least <input type="number" id="nucleationInput" step="any">, ignored if unlocked passive <span class="aprilLight">Dark</span> fluid gain</label>
+                                        <label>Nucleate if boost is at least <input type="number" id="nucleationInput" step="any"></label> <!-- , ignored if unlocked passive <span class="aprilLight">Dark</span> fluid gain -->
                                     </div>
                                 </div>
                                 <button type="button" id="toggleAuto10" class="toggleAuto">Auto OFF</button>
@@ -1249,7 +1249,7 @@
                         <p id="exportStats" class="hasTitle" data-title="Value inside parentheses is storage and is equal to the highest reset value">Max export: <span id="exportQuarksMax">1</span> <span class="whiteText">Strange quarks</span><span id="exportStrangeletsMax">, <span>0</span> <span class="whiteText">Strangelets</span></span><span id="exportCosmonMax">, <span>0</span> <span class="whiteText">Cosmons</span></span> in <span id="exportTimeToMax" class="whiteText">24 hours</span></p>
                         <p id="universesExtraStats">Highest self-made Universes on End resets: <span class="whiteText">0</span><span id="trueUniversesLow"> | Lowest <span class="aprilLightness">Darkness</span> completion: <span class="whiteText">0</span></span></p>
                         <p id="stageResets">Stage resets: <span class="whiteText">0</span><span id="vacuumResets"> | Vacuum resets: <span class="whiteText">0</span></span><span id="endResets"> | Big Crunches: <span class="whiteText">0</span> | Big Rips: <span id="endResetsType2" class="whiteText">0</span> | Big Freezes: <span id="endResetsType3" class="whiteText">0</span></span></p>
-                        <p id="vacuumState">Vacuum state: <span class="whiteText">false</span> | Time since last Vacuum reset: <span id="vacuumTime" class="whiteText">0</span><span id="vacuumTimeReal"> (Real: <span class="whiteText">0</span>)</span></p>
+                        <p id="vacuumState">Vacuum state: <span class="whiteText">false</span> | <span id="vacuumTime" class="hasTitle" data-title="">Time since last Vacuum reset: <span class="whiteText">0</span></span></p>
                         <article class="statsWindows" aria-label="Structures">
                             <section id="building0S1Stats">
                                 <h4 class="cyanText bigWord">Quarks</h4>
