@@ -34,7 +34,7 @@ jobs:
       - name: Move into a folder
         run: |
           mkdir -p please
-          mv index.html Style.css Style_Phone.css Style_PhoneMini.css Used_art Fonts Code.js Code.js.map last_build.txt LICENSE please/
+          mv index.html Style.css Style_Phone.css Style_PhoneMini.css Used_art Fonts Code.js Code.js.map chs.js core.js last_build.txt LICENSE please/
 
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
