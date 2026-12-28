@@ -2304,7 +2304,7 @@ var cnItems = {
     "Anti中子": "反中子",
     "Pauses game ticks and resets autosave interval": "暂停游戏并重置自动保存的时间间隔。",
     "(Too many Universes)": "（自建宇宙太多了）",
-    "Effect is not yet known":"效果仍不知道",
+    "Effect is not yet known":"效果尚未揭晓",
     "Auto 'Dark planets'":"自动制造暗行星",
     "Auto Abyss Researches":"自动深渊研究",
     "Auto Abyss Upgrades":"自动深渊升级",
@@ -2853,6 +2853,26 @@ function cnStellarNames(list) {
     return list.split(', ').map(function (name) { return stars[name] || name; }).join('、');
 }
 var cnBeforeAffixes = [
+    // 超级虚空奖励条件。数值随格式设置变化，开发中标识也会随挑战状态变化。
+    [/^(.+) \(Not completed\)$/, function (_, condition) {
+        return cnItem(condition, null) + '（未完成）';
+    }],
+    // 失败原因使用独立的 span，条件文本节点在其前面留有空格。
+    [/^((?:Reach |Have more than |Create |Force |Unlock ).+\(WIP\)) $/, function (_, condition) {
+        return cnItem(condition, null) + ' ';
+    }],
+    [/^(Reach .+ Clouds with starting (?:Rank|Solar mass)|Have more than .+ Clouds|Reach 'Protogalaxy(?: \+\d+)?' Rank) $/, function (_, condition) {
+        return cnItem(condition, null) + ' ';
+    }],
+    [/^Reach (.+) Clouds with starting (Rank|Solar mass)( \(WIP\))?$/, function (_, amount, resource, wip) {
+        return '保持初始' + (resource === 'Rank' ? '等阶' : '太阳质量') + '，使云量达到 ' + amount + (wip ? '（开发中）' : '');
+    }],
+    [/^Have more than (.+) Clouds( \(WIP\))?$/, function (_, amount, wip) {
+        return '云量超过 ' + amount + (wip ? '（开发中）' : '');
+    }],
+    [/^Reach 'Protogalaxy( \+\d+)?' Rank( \(WIP\))?$/, function (_, extra, wip) {
+        return '达到“原星系' + (extra || '') + '”等阶' + (wip ? '（开发中）' : '');
+    }],
     [/^(?:Interstellar Stars:|星际恒星：)\n([^\n]+)$/, function (_, names) {
         return '星际恒星：\n' + cnStellarNames(names);
     }],
@@ -7022,3 +7042,45 @@ Object.assign(cnItems, {
     "Interstellar:": "星际：", "Intergalactic:": "星系际：", "Abyss:": "深渊：",
     "Miscellaneous:": "杂项：", "Save coordinates": "保存坐标"
 });
+
+Object.assign(cnItems, {
+    "Unlock Intergalactic Stage (WIP)": "解锁星系际阶段（开发中）",
+    "Create a Galaxy (WIP)": "创建一个星系（开发中）",
+    "Force the Galactic Merge (WIP)": "强制进行星系合并（开发中）",
+    "Create a Galaxy group (WIP)": "创建一个星系集团（开发中）",
+    "Create a Galaxy cluster (WIP)": "创建一个星系簇（开发中）",
+    "Not completed": "未完成",
+    "(Not completed)": "（未完成）",
+    "(Supervoid only)": "（仅限超级虚空）",
+    "(Out of time)": "（已超时）",
+    "(Failed)": "（已失败）",
+    "(Missing Strangeness)": "（缺少所需的奇异升级）"
+});
+
+// 面板和解锁通知共用同一条译文。兼容源文本末尾多出的单引号。
+(function () {
+    var rewards = {
+        "'Discharge improvement' (Cosmon)": "“放能改进”（宇宙子）",
+        "'Indestructible matter' (Milestone)": "“坚不可摧的物质”（里程碑）",
+        "'Conservation of resources' (Cosmon)": "“资源守恒”（宇宙子）",
+        "'Vaporization improvement' (Cosmon)": "“汽化改进”（宇宙子）",
+        "'Better rewards' (Inflaton)": "“更好的奖励”（膨胀点）",
+        "'Nerf dispel' (Milestone, WIP)": "“削弱驱散”（里程碑，开发中）",
+        "'Rank improvement' (Cosmon)": "“等阶改进”（宇宙子）",
+        "'Passive Ranks' (Milestone)": "“被动等阶”（里程碑）",
+        "'More Cosmons' (Cosmon)": "“更多宇宙子”（宇宙子）",
+        "'Improved Offline' (Inflaton)": "“改进的离线”（膨胀点）",
+        "'Improved conservation' (Milestone)": "“改进的保留”（里程碑）",
+        "'Collapse improvement' (Cosmon)": "“坍缩改进”（宇宙子）",
+        "'More Strangelets' (Cosmon)": "“更多奇异粒子”（宇宙子）",
+        "'Stranger gain' (Inflaton)": "“奇异粒子获取”（膨胀点）",
+        "'Boundless Mass' (Milestone)": "“无尽质量”（里程碑）",
+        "'Inflationary boost' (Tachyon, WIP)": "“膨胀增益”（快子，开发中）",
+        "Work in progress": "开发中"
+    };
+    rewards["'Boundless Mass' (Milestone)'"] = rewards["'Boundless Mass' (Milestone)"];
+    Object.keys(rewards).forEach(function (key) {
+        cnItems[key] = rewards[key];
+        cnItems['New Supervoid reward unlocked:\n' + key] = '解锁新的超级虚空奖励：\n' + rewards[key];
+    });
+})();
