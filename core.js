@@ -65,6 +65,21 @@ var cnItem = function (text, node) {
     if (typeof (text) != "string")
         return text;
 	let textori = text;
+    // 完整译文优先，保留文本节点两侧的空白（包括不换行空格）。
+    var keyText = text.trim();
+    var direct = cnItems[text];
+    if (typeof direct === 'string' && /[\u4e00-\u9fff]/.test(direct)) return direct;
+    if (keyText && keyText !== text) {
+        direct = cnItems[keyText];
+        if (typeof direct === 'string' && /[\u4e00-\u9fff]/.test(direct)) {
+            return text.replace(keyText, function () { return direct; });
+        }
+    }
+    if (typeof cnBeforeAffixes !== 'undefined') {
+        for (const [pattern, replacement] of cnBeforeAffixes) {
+            if (pattern.test(text)) return text.replace(pattern, replacement);
+        }
+    }
     //处理前缀
     let text_prefix = "";
     for (let prefix in cnPrefix) {
