@@ -2844,6 +2844,13 @@ var cnItems = {
 
 
 //需处理的前缀
+// 这些整句的结尾也是通用后缀，须在拆分前匹配。
+var cnBeforeAffixes = [
+    [/^Effective level is (.+), will be restored with more Drops\.$/, '有效等级为 $1，获得更多水滴后将恢复。'],
+    [/^\(Max time since peak: (.+)\)$/, function (_, duration) {
+        return '（距峰值最长时间：' + cnItem(duration, null) + '）';
+    }]
+];
 var cnPrefix = {
     "\n": "\n",
     "                   ": "",
@@ -6842,6 +6849,19 @@ var cnRegReplace = new Map([
 
     // 动态句式：优先级最高，避免被通用规则抢先匹配
     var PRIORITY = [
+        [/^Ponds will increase current Puddle amount\. \((.+) extra Puddles? per Pond\)$/, '池塘会增加当前水坑数量。（每个池塘额外提供 $1 个水坑）'],
+        [/^Lakes will increase current Pond amount\. \((.+) extra Ponds? per Lake\)$/, '湖泊会增加当前池塘数量。（每个湖泊额外提供 $1 个池塘）'],
+        [/^Spreads enough water to make Seas increase current Lake amount\. \((.+) extra Lakes? per Sea\)$/, '水域扩张使大海增加当前湖泊数量。（每片大海额外提供 $1 个湖泊）'],
+        [/^Puddles will produce (.+) times more Drops\.$/, '水坑的水滴产量变为原来的 $1 倍。'],
+        [/^Drops will produce Moles (.+) times more\.$/, '水滴的摩尔产量变为原来的 $1 倍。'],
+        [/^Drops will improve Tritium (.+) times more\.$/, '水滴对氚的加成变为原来的 $1 倍。'],
+        [/^Effective level will be set to 0 after any reset\.$/, '任何重置都会将有效等级归零。'],
+        [/^(Atoms|Particles) will be 8 times cheaper\.$/, function (_, name) { return w(name) + '的成本降至原来的 1/8。'; }],
+        [/^Make self-made Structures boost themselves by (.+)\.$/, '使自建结构获得 $1 的自身加成。'],
+        [/^Current tab is (.+?)(?: and subtab is (.+))?$/, function (_, tab, sub) { return '当前选项卡为' + w(tab) + (sub ? '，子选项卡为' + w(sub) : ''); }],
+        [/^Current subtab is (.+), part of (.+) tab$/, function (_, sub, tab) { return '当前子选项卡为' + w(sub) + '，属于' + w(tab) + '选项卡'; }],
+        [/^(.+) is not active$/, function (_, name) { return w(name) + '未激活'; }],
+        [/^Game has been updated from (.+) to (.+)$/, '游戏已从 $1 更新至 $2'],
         // 修正原词典中 [编号] 元素名规则：仅传裸名给 w() 会查不到 "[1] Hydrogen" 词条
         [/^\[(\d+)\] (.+)$/, function (m, a, b) {
             var full = '[' + a + '] ' + b;
