@@ -2845,7 +2845,52 @@ var cnItems = {
 
 //需处理的前缀
 // 这些整句的结尾也是通用后缀，须在拆分前匹配。
+function cnStellarNames(list) {
+    var stars = {
+        'Brown dwarfs': '棕矮星', 'Main sequence': '主序星', 'Main-sequence': '主序星',
+        'Red supergiants': '红超巨星', 'Blue hypergiants': '蓝特超巨星', 'Quasi-stars': '类恒星'
+    };
+    return list.split(', ').map(function (name) { return stars[name] || name; }).join('、');
+}
 var cnBeforeAffixes = [
+    [/^(?:Interstellar Stars:|星际恒星：)\n([^\n]+)$/, function (_, names) {
+        return '星际恒星：\n' + cnStellarNames(names);
+    }],
+    [/^Next tier will be (.+)\. Currently can (boost|produce): (.+)\.$/, function (_, next, action, names) {
+        return '下一阶为' + cnStellarNames(next) + '。目前可' + (action === 'boost' ? '增益' : '生产') + '：' + cnStellarNames(names) + '。';
+    }],
+    [/^Complete with (\S+) self-made Universes \(WIP\)$/, '以 $1 个自建宇宙完成（开发中）'],
+    [/^Have current Stars count reach at least (\S+)\.$/, '当前恒星数量至少达到 $1。'],
+    [/^(In-game time|Time since peak): (.+)$/, function (_, label, time) {
+        return (label === 'In-game time' ? '游戏内时间：' : '距峰值：') + cnItem(time, null);
+    }],
+    [/^([\d.,eE+\-]+) (millenniums?|megaannums?|eons?)$/, function (_, value, unit) {
+        return value + ' ' + ({ millennium: '千年', megaannum: '百万年', eon: '十亿年' })[unit.replace(/s$/, '')];
+    }],
+    [/^True:\s*(\S+) \+ False:\s*(\S+) \+ Void:\s*(\S+) \| Types:\s*(\S+)$/, '真宇宙：$1 + 假宇宙：$2 + 虚空：$3 | 类型：$4'],
+    [/^Boost to (Brown dwarfs, )?Main-sequence(, Red supergiants)?$/, function (_, brown, red) {
+        return '增益对象：' + (brown ? '棕矮星、' : '') + '主序星' + (red ? '、红超巨星' : '');
+    }],
+    [/^\(Self-made Preons boost themselves by (.+) instead, softcaps instantly\)$/, '（自建前子的自身加成改为 $1，立即受到软上限限制）'],
+    [/^Drops will improve Tritium (.+) times more for every self-made Drop\.$/, '每个自建水滴使水滴对氚的加成变为原来的 $1 倍。'],
+    [/^Drops will produce Moles (.+) times faster for every self-made Drop\.$/, '每个自建水滴使摩尔产量变为原来的 $1 倍。'],
+    [/^Allow for Star clusters to be boosted by \('Gravity' \/ (.+)\) \^(.+) \+ 1\.$/, '星团获得加成，倍率为（重力 / $1）^$2 + 1。'],
+    [/^\(Boost: (.+)\)$/, '（增益：$1）'],
+    [/^\(Boost after added to base: (.+)\)$/, '（加入基础值后的增益：$1）'],
+    [/^\(Self improvement: (.+)\)$/, '（自身提升：$1）'],
+    [/^\(Boost to Solar mass gain: (.+)\)$/, '（太阳质量获取增益：$1）'],
+    [/^\(Additive and boost after it was added to base equals to (.+)\)$/, '（加算值及其计入基础值后的增益为 $1）'],
+    [/^This will most likely further increase boost per Galaxy by (.+)\.$/, '这很可能使每个星系的增益进一步变为原来的 $1 倍。'],
+    [/^Nothing special, just \+(.+) to the max level of 'More Merges', but only first (.+) of extra levels will allow safe resets\.$/, '“更多合并”的等级上限增加 $1，但只有前 $2 个额外等级允许安全重置。'],
+    [/^(.+) Stardust\. \(Hold to create\)$/, '$1 星尘。（长按创建）'],
+    [/^Have at least (\S+) Preons on hands\.$/, '当前至少持有 $1 个前子。'],
+    [/^Have current Star count at least (\S+)\.$/i, '当前恒星数量至少达到 $1。'],
+    [/^Second level will auto claim Star remnants without needing to reset(, includes Solar mass at third level)?(\. Third level also removes Solar mass conditions from Void rewards)?\.$/, function (_, mass, voidReward) {
+        return '二级：无需重置即可自动领取恒星残骸。' + (mass ? '三级：同时自动获得太阳质量。' : '') + (voidReward ? '三级还会移除虚空奖励的太阳质量要求。' : '');
+    }],
+    [/^\+3 free Goals, 8 times cheaper Clouds, \+2 effective Ranks, (.+)x to the Solar mass gain, \+1 unsafe Merge reset and 2 times cheaper Dark fluid\.$/, '免费获得 3 个目标，云的成本降至 1/8，有效等阶 +2，太阳质量获取量变为 $1 倍，非安全合并重置次数 +1，暗流体成本减半。'],
+    [/^\+(.+) Discharge goals at level 1, \+1 to the max level of 'Planetary system' Interstellar Research at level 2, (.+)x to the Solar mass gain at level 3 and finally (.+)x to Stage reset reward at level 4\.$/, '一级：放能目标 +$1。二级：星际研究“行星系统”的等级上限 +1。三级：太阳质量获取量变为 $2 倍。四级：阶段重置奖励变为 $3 倍。'],
+    [/^\(Total Inflatons gained: (.+) ⟶ (.+)\)$/, '（累计获得膨胀点：$1 ⟶ $2）'],
     [/^Effective level is (.+), will be restored with more Drops\.$/, '有效等级为 $1，获得更多水滴后将恢复。'],
     [/^\(Max time since peak: (.+)\)$/, function (_, duration) {
         return '（距峰值最长时间：' + cnItem(duration, null) + '）';
@@ -6507,7 +6552,7 @@ var cnRegReplace = new Map([
         "- New content (Vacuum)": "- 新内容（真空）",
         "- New content (Void)": "- 新内容（虚空）",
         "- Notifications": "- 通知",
-        "- Offline ticks are now as effective as Online": "- 离线 tick 现在与在线同样有效",
+        "- Offline ticks are now as effective as Online": "- 离线时每次计算的效果与在线时相同",
         "- Offline time reworked": "- 离线时间重做",
         "- Option to remove text movement": "- 可关闭文字滚动效果",
         "- Permanently removed text movement": "- 永久移除文字滚动效果",
@@ -6939,3 +6984,41 @@ var cnRegReplace = new Map([
     cnRegReplace.clear();
     rebuild.forEach(function (v, k) { cnRegReplace.set(k, v); });
 })();
+
+// 手机详情、挑战与快捷键窗口。部分文本会单独出现在按钮或多行说明中。
+Object.assign(cnItems, {
+    "Fermi bubbles.": "费米气泡。", "Score synergy.": "分数协同。", "[37] Rubidium.": "[37] 铷。",
+    "Negaton capture.": "负电子俘获。", "Negaton-Negaton chain.": "负电子链。", "Negatons.": "负电子。",
+    "Infinity Stardust.": "无限星尘。",
+    "‒ Time limit is based on in-game time Universe age (WIP)": "‒ 时间限制按游戏内的宇宙年龄计算（开发中）",
+    "- Version window": "- 版本窗口",
+    "Create": "创建", "Activate": "激活", "Reset": "重置",
+    "Positrons": "正电子", "Negatons": "负电子", "Negaton capture": "负电子俘获",
+    "Negaton-Negaton chain": "负电子链", "Fermi bubbles": "费米气泡",
+    "Score synergy": "分数协同", "[37] Rubidium": "[37] 铷",
+    "Dark energy Researches (Special)": "暗能量研究（特殊）",
+    "Interstellar Stars:": "星际恒星：",
+    "Create the 'Nuclear fission' (WIP)": "创建“核裂变”（开发中）",
+    "Make 'Instability' Inflation immune to resets": "使膨胀升级“不稳定性”不受重置影响",
+    "Time limit is based on in-game time Universe age (WIP)": "时间限制按游戏内的宇宙年龄计算（开发中）",
+    "Unlock a new reset type that will bring Galaxies closer for potential Merging. That reset behaves like a Galaxy reset, while also converting self-made Galaxies into bonus Nebulas, Star clusters and Galaxies. Can only be done a limited amount of times per Stage reset.": "解锁新的重置方式，让星系彼此靠近以便合并。此重置与星系重置类似，还会将自建星系转化为额外的星云、星团和星系。每次阶段重置之间的使用次数有限。",
+    "First metal, base for Solar mass gain and delay to the Cosmic dust hardcap from Brown dwarfs will be lightly increased.": "第一种金属。棕矮星提供的太阳质量获取基础值略微提高，宇宙尘埃的硬上限也会稍微推迟。",
+    "Catalyst for production of Stardust, increases '[21] Scandium' effect by another +^0.1.": "催化星尘生产，使“[21] 钪”的效果指数额外增加 0.1。",
+    "(Extra levels are equal to false Universes and safe levels are equal to min(true Universes - 6, false Universes))": "（额外等级等于假宇宙数量，安全等级取真宇宙数量减 6 与假宇宙数量中的较小值）",
+    "No Energy will be lost when creating any Upgrade types.": "创建任何类型的升级都不会损失能量。",
+    "Second level will make Ranks to be based on Mass produced this reset and without needing to reset, also removes Rank conditions from Void rewards.": "二级：等阶根据本次重置以来产生的质量计算，无需重置即可提升。移除虚空奖励的等阶要求。",
+    "Second level will auto claim Merge results without needing to reset.": "二级：无需重置即可自动领取合并产物。",
+    "For false Vacuum it will remove time limit from Milestones, allow Merging without changing Vacuum state, creation of false Universes and being able to reset Darkness for Strangelets.": "在假真空中移除里程碑时限，允许在不改变真空状态的情况下合并、创建假宇宙，以及重置黑暗来获取奇异粒子。",
+    "Also final level will make Ranks above 'Protogalaxy' increase max level of 'Efficient growth' Rank Research.": "满级后，超过“原星系”的等阶还会提高等阶研究“高效增长”的等级上限。",
+    "Second level will increase max level of 'Galactic tide' Strangeness, but only provides passive effect until level 3 (WIP).": "二级：提高奇异升级“星系潮汐”的等级上限，但在三级之前仅提供被动效果（开发中）。",
+    "Left or Right swipe ‒ change current tab": "左右滑动切换主标签",
+    "Diagonal Down or Up swipe ‒ change current subtab": "斜向下或斜向上滑动切换子标签",
+    "Long Left or Right swipe ‒ change current active Stage": "左右长距离滑动切换当前阶段",
+    "enter or exit Challenge": "进入或退出挑战",
+    "Loadout": "配装", "Version window": "版本窗口",
+    "Numlock being ON will break Shift on Numpad hotkeys": "开启数字锁定后，小键盘快捷键中的 Shift 将失效",
+    "Combine Numbers and Numpad hotkeys": "合并主键盘与小键盘的数字快捷键",
+    "Microworld:": "微观世界：", "Submerged:": "水下：", "Accretion:": "吸积：",
+    "Interstellar:": "星际：", "Intergalactic:": "星系际：", "Abyss:": "深渊：",
+    "Miscellaneous:": "杂项：", "Save coordinates": "保存坐标"
+});
